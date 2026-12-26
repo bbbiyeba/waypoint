@@ -1,6 +1,5 @@
 const $ = selector => document.querySelector(selector)
 const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
-const key = 'waypoint-v1'
 const demo = {
   plan: {start:'2027-06-07', end:'2027-08-27', rate:25, hours:40, percent:78,
     stipend:1800, timing:'First paycheck', cash:2400, daily:24},
@@ -13,9 +12,6 @@ const demo = {
       mode:'Rail', minutes:26, delay:8, walk:6, transfers:0, fare:6}
   ]
 }
-let state = demo
-try { state = JSON.parse(localStorage.getItem(key)) || demo } catch { $('#status').textContent = 'Session only' }
-
 const planFields = {
   start:['Start date','date'], end:['End date','date'], rate:['Hourly pay ($)'],
   hours:['Hours / week','number',168], percent:['Take-home (%)','number',100],
@@ -31,6 +27,8 @@ const homeFields = {
   beds:['Bedrooms','number',100], baths:['Bathrooms','number',100],
   amenities:['Amenities','text'], availability:['Availability (as listed)','text']
 }
+
+let state = load(demo)
 
 function edit(index) {
   const planning = index === undefined
@@ -90,8 +88,7 @@ function edit(index) {
 }
 
 function save() {
-  try { localStorage.setItem(key,JSON.stringify(state)) }
-  catch { $('#status').textContent = 'Changes could not be saved' }
+  persist(state)
   render()
 }
 
@@ -124,9 +121,9 @@ function render() {
     const card = document.createElement('article')
     card.innerHTML = `
       <div class="name"><h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
-        <span>${money(h.rent)}/mo · ${h.bath === 'Private' ? 'Private' : 'Shared'} bath</span>
+        <span></span>
       </div>
-      <p class="route"><b></b> · ${h.minutes}–${h.minutes+h.delay} min<span>${h.walk} min walk · ${h.transfers} transfer${h.transfers===1?'':'s'}</span></p>
+      <p class="route"><b></b></p>
       <div class="value"><span>Total cost</span>${money(h.cost)}</div>
       <div class="value move ${h.move<0?'negative':''}"><span>Move-in cash left</span>${money(h.move)}${h.move<0?'<em>Shortfall</em>':''}</div>
       <div class="value ${h.closing<0?'negative':''}"><span>End cash</span>${money(h.closing)}${h.closing<0?'<em>Shortfall</em>':''}</div>
@@ -140,7 +137,7 @@ function render() {
     card.querySelector('h3').textContent = h.name
     const extra = [h.beds!=null && h.beds+' bedrooms',h.baths!=null && h.baths+' baths',h.amenities,h.availability].filter(Boolean)
     const subtitle = card.querySelector('.name span')
-    subtitle.textContent = (h.rent==null?'Rent unknown':money(h.rent)+'/mo')+' · '+(h.bath==='Unknown'?'Bath unknown':h.bath+' bath')
+    subtitle.textContent = (h.rent==null?'Rent unknown':money(h.rent)+'/mo')+' · '+(!h.bath || h.bath==='Unknown'?'Bath unknown':h.bath+' bath')
     if (extra.length) {
       const info=document.createElement('span')
       info.textContent=extra.join(' · ')
