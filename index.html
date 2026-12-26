@@ -4,16 +4,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waypoint · Intern relocation planner</title>
 <link rel="stylesheet" href="style.css">
-<header><strong><span>⌂</span> Waypoint</strong> Intern relocation planner</header>
+<header><strong><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path d="M2 3l7 19L16 6l7 16 7-19" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>Waypoint</strong>
+<nav aria-label="Design drafts"><a href="#ledger">A · Ledger</a><a href="#folio">B · Folio</a></nav></header>
 <main>
-<section><small>YOUR INTERNSHIP</small><h1 id="headline"></h1>
-<div id="income"></div><button id="configure">Edit plan</button></section>
-<div class="row"><h2>Housing shortlist</h2><button id="add">＋ Add listing</button></div>
-<div class="row"><select aria-label="Sort listings" id="sort">
+<section><div class="row"><div><small>Internship plan</small><h1 id="headline"></h1></div><button id="configure">Edit plan</button></div>
+<div id="income"></div></section>
+<div class="row toolbar"><h2>Housing shortlist</h2>
+<label><input id="filter" type="checkbox"> Private bath only</label>
+<select aria-label="Sort listings" id="sort">
 <option value="cost">Lowest total cost</option><option value="minutes">Shortest commute</option>
-<option value="move">Most cash at move-in</option></select>
-<label><input id="filter" type="checkbox"> Private bath only</label></div>
+<option value="move">Most cash at move-in</option></select><button id="add">＋ Add listing</button></div>
 <p>Manual one-way estimates include walking. Routes are unverified.</p>
+<div class="columns" aria-hidden="true"><span>Listing</span><span>Commute</span><span>Total cost</span><span>Move-in cash left</span><span>End cash</span><span>Savings</span></div>
 <div id="cards"></div>
 <footer>Fictional starting data · <span id="status">Saved in this browser</span>
 <p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p></footer>

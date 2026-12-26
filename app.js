@@ -85,8 +85,18 @@ function render() {
   const {net, gross, weekdays} = term(plan)
   const date = value => new Date(value).toLocaleDateString('en-US',{month:'short', day:'numeric',year:'numeric',timeZone:'UTC'})
   $('#headline').textContent = date(plan.start) + ' – ' + date(plan.end)
-  $('#income').textContent = weekdays + ' workdays  ·  ' + money(gross) + ' gross  ·  ' +
-    money(net) + ' take-home  +  ' + money(plan.stipend) + ' stipend (' + plan.timing.toLowerCase() + ')'
+  const metrics = [
+    ['Workdays', weekdays], ['Gross pay', money(gross)], ['Take-home', money(net)],
+    ['Stipend · ' + plan.timing.toLowerCase(), money(plan.stipend)],
+    ['Total income', money(net + plan.stipend)]
+  ]
+  $('#income').replaceChildren(...metrics.map(([label,value]) => {
+    const item = document.createElement('div')
+    const number = document.createElement('strong')
+    number.textContent = value
+    item.append(label, number)
+    return item
+  }))
   const sort = $('#sort').value
   const rows = homes.map((home,index)=>({...home,index,...estimate(plan,home)}))
     .filter(h=>!$('#filter').checked || h.bath === 'Private')
@@ -95,17 +105,20 @@ function render() {
   for (const h of rows) {
     const card = document.createElement('article')
     card.innerHTML = `
-      <small>${money(h.rent)} / MONTH · ${h.bath === 'Private' ? 'PRIVATE' : 'SHARED'} BATH</small>
-      <h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
-      <p><b></b> · ${h.minutes}–${h.minutes+h.delay} min<br>${h.walk} min walking · Transfers ${h.transfers}</p>
-      <div class="highlight">Projected savings<strong>${money(h.savings)}</strong></div>
-      <div class="row">Total cost <b>${money(h.cost)}</b></div>
-      <div class="row">Move-in cash left <b class="${h.move<0?'negative':''}">${money(h.move)}</b></div>
-      <div class="row">End cash <b>${money(h.closing)}</b></div>
+      <div class="name"><h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
+        <span>${money(h.rent)}/mo · ${h.bath === 'Private' ? 'Private' : 'Shared'} bath</span>
+      </div>
+      <p><b></b> · ${h.minutes}–${h.minutes+h.delay} min<span>${h.walk} min walk · ${h.transfers} transfer${h.transfers===1?'':'s'}</span></p>
+      <div class="value"><span>Total cost</span>${money(h.cost)}</div>
+      <div class="value ${h.move<0?'negative':''}"><span>Move-in cash left</span>${money(h.move)}</div>
+      <div class="value"><span>End cash</span>${money(h.closing)}</div>
+      <div class="value savings ${h.savings<0?'negative':''}"><span>Projected savings</span>${money(h.savings)}
+        <div class="track" aria-hidden="true"><i style="width:${Math.max(0,100*h.savings/(net+plan.stipend||1))}%"></i></div>
+      </div>
+      <div class="actions"><button>Edit</button><button>Remove</button></div>
       <details><summary>Cost breakdown</summary>
-      <p>Housing ${money(h.housing)} · Fees ${money(h.fee)}<br>Travel ${money(h.travel)} · Living ${money(h.living)}</p>
-      Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.</details>
-      <div class="row"><button>Edit</button><button>Remove</button></div>`
+      <p>Housing ${money(h.housing)} · Fees ${money(h.fee)} · Travel ${money(h.travel)} · Living ${money(h.living)}</p>
+      Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.</details>`
     card.querySelector('h3').textContent = h.name
     card.querySelector('p b').textContent = h.mode
     const link = card.querySelector('a')
@@ -123,3 +136,14 @@ $('#cancel').onclick = ()=>$('dialog').close()
 $('#add').onclick = ()=>edit(state.homes.length)
 $('#sort').onchange = $('#filter').onchange = render
 render()
+
+function changeDraft() {
+  const draft = location.hash === '#folio' ? 'folio' : 'ledger'
+  document.body.className = draft
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash === '#' + draft) link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  }
+}
+window.addEventListener('hashchange', changeDraft)
+changeDraft()
