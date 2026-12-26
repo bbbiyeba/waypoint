@@ -60,3 +60,23 @@ test('NYC requires a matching named rental and reports actual deadline',async()=
     await assert.rejects(fromLink(url,feed(rows)),/No matching/)
   assert.match((await fromLink(url,feed([row]))).note,/2028-01-01/)
 })
+
+test('feed retries failures, shares pending requests and expires successes',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:1})
+  let calls=0
+  const url='https://housingconnect.nyc.gov/PublicWeb/details/'
+  const request=async source=>{
+    if (++calls===1) throw Error('offline')
+    const lottery_id=new URL(source).searchParams.get('lottery_id')
+    return {ok:true,json:async()=>[{lottery_id,development_type:'Rental',lottery_name:'Test'}]}
+  }
+  await assert.rejects(fromLink(url+1,request))
+  await Promise.all([fromLink(url+1,request),fromLink(url+'1?query=ignored',request)])
+  assert.equal(calls,2)
+  t.mock.timers.tick(60001)
+  await fromLink(url+1,request)
+  assert.equal(calls,3)
+  for(let i=2;i<=33;i++) await fromLink(url+i,request)
+  await fromLink(url+1,request)
+  assert.equal(calls,36)
+})

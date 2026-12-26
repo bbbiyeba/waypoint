@@ -46,11 +46,16 @@ function edit(index) {
     input.required = planning || name === 'name'
     input.value = data[name] ?? input.value
     if (!input.required && !input.options) input.placeholder='Unknown'
-    input.oninput = () => $('#fields').querySelectorAll('input').forEach(el => el.setCustomValidity(''))
     if (name==='url' && !$('#importer').hidden) wrapper.hidden=true
     wrapper.append(input)
     $('#fields').append(wrapper)
   }
+  // A single edit clears the previous cross-field errors. Nothing to debounce
+  // on subsequent keystrokes until the next submit.
+  const clearErrors = () => {
+    for (const input of $('#fields').querySelectorAll('input')) input.setCustomValidity('')
+  }
+  $('#fields').oninput = null
   $('form').onsubmit = event => {
     event.preventDefault()
     const form = event.currentTarget
@@ -61,7 +66,13 @@ function edit(index) {
       try { listingURL(values.url) } catch { form.elements.url.setCustomValidity('Use a public HTTP(S) link without credentials.') }
     }
     if (!planning && values.minutes != null && values.walk > values.minutes) form.elements.walk.setCustomValidity('Walking cannot exceed the total.')
-    if (!form.reportValidity()) return
+    if (!form.reportValidity()) {
+      $('#fields').oninput = () => {
+        clearErrors()
+        $('#fields').oninput = null
+      }
+      return
+    }
     if (planning) state.plan = values
     else state.homes[index] = values
     $('dialog').close()

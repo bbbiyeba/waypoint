@@ -54,12 +54,7 @@ async function fromLink(raw, request=fetch) {
   const id=url.origin==='https://housingconnect.nyc.gov' && url.pathname.match(/^\/PublicWeb\/details\/(\d{1,9})\/?$/i)?.[1]
   if (id) {
     const source='https://data.cityofnewyork.us/resource/vy5i-a666.json?lottery_id='+id
-    const response=await request(source,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(8500)})
-    if (!response.ok) throw Error('NYC Open Data is unavailable.')
-    const record=(await response.json()).find(r=>String(r.lottery_id)===id && r.development_type==='Rental')
-    if (!record?.lottery_name) throw Error('No matching rental record.')
-    return {fields:{name:record.lottery_name},source,note:['NYC Open Data',record.lottery_status,
-      'Application deadline '+(record.lottery_end_date?.slice(0,10)||'unknown'),'Unit availability unknown.'].join(' · ')}
+    return cachedRental(id, source, request)
   }
   let slug=''
   try { slug=decodeURIComponent(url.pathname.split('/').filter(Boolean).pop()||'').replace(/\.html?$/i,'') } catch {}
@@ -71,4 +66,31 @@ async function fromLink(raw, request=fetch) {
   }
   return {fields,note:Object.keys(fields).length?'Suggestions from the URL wording only. Paste the listing text for more.':'Link kept. No direct feed for this site. Paste the description below.'}
 }
+async function rental(id, source, request) {
+    const response=await request(source,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(8500)})
+    if (!response.ok) throw Error('NYC Open Data is unavailable.')
+    const record=(await response.json()).find(r=>String(r.lottery_id)===id && r.development_type==='Rental')
+    if (!record?.lottery_name) throw Error('No matching rental record.')
+    return {fields:{name:record.lottery_name},source,note:['NYC Open Data',record.lottery_status,
+      'Application deadline '+(record.lottery_end_date?.slice(0,10)||'unknown'),'Unit availability unknown.'].join(' · ')}
+}
+
+// Cache only successful public records, never pasted URLs or error responses.
+const feeds = new WeakMap()
+async function cachedRental(id, source, request) {
+  if (!feeds.has(request)) feeds.set(request,new Map())
+  const cache = feeds.get(request)
+  const entry = cache.get(id)
+  if (entry && Date.now() < entry.until) return entry.result
+  if (cache.size >= 32) cache.delete(cache.keys().next().value)
+  const result = rental(id,source,request)
+  cache.set(id,{result,until:Date.now()+60000})
+  try {
+    return await result
+  } catch (error) {
+    if (cache.get(id)?.result === result) cache.delete(id)
+    throw error
+  }
+}
+
 export { listingURL, fromDescription, fromLink }
