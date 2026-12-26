@@ -236,7 +236,7 @@ td:last-child {color:var(--accent);font-weight:650}
   #add {margin-left:auto}
 }
 @media(max-width:800px) {
-  .feature,.feature:nth-child(even),.reading {display:flex;flex-direction:column;gap:32px;align-items:stretch}
+  .feature,.reading {display:flex;flex-direction:column;gap:32px;align-items:stretch}
   .feature p {max-width:56ch}
   .feature figure {width:100%;max-width:600px;align-self:center}
   .reading {gap:48px}
@@ -269,7 +269,7 @@ td:last-child {color:var(--accent);font-weight:650}
   #sort {min-width:0;width:100%;max-width:164px;padding:8px 4px}
   article {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding:20px 16px 12px}
   .route {border-bottom:var(--rule);padding-bottom:14px}
-  .actions {grid-column:1/-1;grid-row:auto}
+  .actions {grid-column:1/-1}
   article details,article small {grid-column:1/-1}
   #fields {grid-template-columns:1fr}
   dialog {max-width:95vw}

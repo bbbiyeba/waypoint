@@ -1,6 +1,6 @@
-const test = require('node:test')
-const assert = require('node:assert/strict')
-const {term, estimate} = require('./model')
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {term, estimate} from './model.js'
 const p = {start:'2028-02-28', end:'2028-03-03', hours:40, rate:20, percent:75,
   stipend:500, cash:100, daily:10, timing:'Before move-in'}
 const h = {rent:840, utilities:60, fee:50, deposit:200, fare:4}
@@ -27,4 +27,29 @@ test('only first month due and negative savings allowed', () => {
   const result = estimate({...p,end:'2028-04-01',percent:0},h)
   assert.equal(result.due,1150)
   assert.ok(result.savings < 0)
+})
+
+test('inclusive UTC bounds across month, leap, DST and weekend boundaries', () => {
+  for (const [start,end,days,weekdays] of [
+    ['2024-02-29','2024-02-29',1,1], ['2024-02-01','2024-02-29',29,21],
+    ['2024-03-09','2024-03-11',3,1], ['2024-03-29','2024-03-31',3,1],
+    ['2023-12-31','2024-01-01',2,1], ['2024-11-03','2024-11-03',1,0]
+  ]) {
+    const plan = {...p,start,end}
+    assert.deepEqual(term(plan),{days,weekdays,gross:160*weekdays,net:120*weekdays})
+    assert.equal(estimate(plan,h).housing,30*days)
+  }
+  for (const start of ['2023-02-29','2028-04-31','2027-13-01','0000-01-01',null,'junk'])
+    assert.throws(()=>term({...p,start}),/Invalid date/)
+})
+
+test('zero values, fractional proration and stipend timing', () => {
+  for (const [timing,move,closing] of [
+    ['Before move-in',200,730],['First paycheck',-300,730],['After internship',-300,230]
+  ]) assert.deepEqual(estimate({...p,timing},h),
+    {housing:150,travel:20,living:50,cost:270,savings:830,due:400,move,closing})
+  const zero = {...p,rate:0,percent:0,daily:0,cash:0,stipend:0}
+  const free = {rent:0,utilities:0,fee:0,fare:0,deposit:0}
+  assert.ok(Object.values(estimate(zero,free)).every(v=>v===0))
+  assert.equal(estimate(zero,{...free,rent:1}).cost,1/6)
 })
