@@ -1,35 +1,17 @@
-const $ = selector => document.querySelector(selector)
-const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
-const key = 'waypoint-v1'
-const demo = {
-  plan: {start:'2027-06-07', end:'2027-08-27', rate:25, hours:40, percent:78,
-    stipend:1800, timing:'First paycheck', cash:2400, daily:24},
-  homes: [
-    {name:'Cedar House', rent:950, utilities:95, fee:85, deposit:550, bath:'Shared',
-      mode:'Bus', minutes:42, delay:15, walk:9, transfers:1, fare:5},
-    {name:'Juniper Lofts', rent:1450, utilities:80, fee:100, deposit:1100, bath:'Private',
-      mode:'Walk', minutes:13, delay:4, walk:13, transfers:0, fare:0},
-    {name:'Parkside Flats', rent:1120, utilities:70, fee:60, deposit:700, bath:'Private',
-      mode:'Rail', minutes:26, delay:8, walk:6, transfers:0, fare:6}
-  ]
-}
-let state = demo
-try { state = JSON.parse(localStorage.getItem(key)) || demo } catch { $('#status').textContent = 'Session only' }
+import {demo, planFields, homeFields} from './state.js'
+import {render as draw} from './render.js'
+import {load, persist, decode} from './storage.js'
+import {listingURL, fromLink, fromDescription} from './import.js'
 
-const planFields = {
-  start:['Start date','date'], end:['End date','date'], rate:['Hourly pay ($)'],
-  hours:['Hours / week','number',168], percent:['Take-home (%)','number',100],
-  stipend:['Net stipend ($)'], timing:['Stipend arrival',['Before move-in','First paycheck','After internship']],
-  cash:['Starting cash ($)'], daily:['Living / day ($)']
-}
-const homeFields = {
-  name:['Listing name','text'], url:['Link (optional)','url'], rent:['Rent / month ($)'],
-  utilities:['Other monthly costs ($)'], fee:['One-time fees ($)'], deposit:['Refundable deposit ($)'],
-  bath:['Bathroom',['Unknown','Private','Shared']], mode:['Travel mode','text'],
-  minutes:['One way (min)'], delay:['Possible delay (min)'], walk:['Walk included (min)'],
-  transfers:['Transfers'], fare:['Round trip ($)'],
-  beds:['Bedrooms','number',100], baths:['Bathrooms','number',100],
-  amenities:['Amenities','text'], availability:['Availability (as listed)','text']
+const $ = selector => document.querySelector(selector)
+const reportStatus = message => { $('#status').textContent = message }
+let state = load(demo, reportStatus)
+const render = () => draw(state, edit, remove)
+
+function remove(index) {
+  if (!confirm('Remove this listing?')) return
+  state.homes.splice(index,1)
+  save()
 }
 
 function edit(index) {
@@ -43,7 +25,6 @@ function edit(index) {
   $('#pasteLink').setCustomValidity('')
   $('#pasteLink').value = $('#description').value = $('#notice').textContent = ''
   $('#proof').hidden = true
-  $('#manual').hidden = false
   lookupVersion++
   for (const [name,[label,type='number',max=9999999]] of Object.entries(fields)) {
     const wrapper = document.createElement('label')
@@ -64,11 +45,16 @@ function edit(index) {
     input.required = planning || name === 'name'
     input.value = data[name] ?? input.value
     if (!input.required && !input.options) input.placeholder='Unknown'
-    input.oninput = () => $('#fields').querySelectorAll('input').forEach(el => el.setCustomValidity(''))
     if (name==='url' && !$('#importer').hidden) wrapper.hidden=true
     wrapper.append(input)
     $('#fields').append(wrapper)
   }
+  // A single edit clears the previous cross-field errors. Nothing to debounce
+  // on subsequent keystrokes until the next submit.
+  const clearErrors = () => {
+    for (const input of $('#fields').querySelectorAll('input')) input.setCustomValidity('')
+  }
+  $('#fields').oninput = null
   $('form').onsubmit = event => {
     event.preventDefault()
     const form = event.currentTarget
@@ -79,7 +65,13 @@ function edit(index) {
       try { listingURL(values.url) } catch { form.elements.url.setCustomValidity('Use a public HTTP(S) link without credentials.') }
     }
     if (!planning && values.minutes != null && values.walk > values.minutes) form.elements.walk.setCustomValidity('Walking cannot exceed the total.')
-    if (!form.reportValidity()) return
+    if (!form.reportValidity()) {
+      $('#fields').oninput = () => {
+        clearErrors()
+        $('#fields').oninput = null
+      }
+      return
+    }
     if (planning) state.plan = values
     else state.homes[index] = values
     $('dialog').close()
@@ -90,86 +82,10 @@ function edit(index) {
 }
 
 function save() {
-  try { localStorage.setItem(key,JSON.stringify(state)) }
-  catch { $('#status').textContent = 'Changes could not be saved' }
+  persist(state, reportStatus)
   render()
 }
 
-function render() {
-  const {plan, homes} = state
-  const {net, gross, weekdays} = term(plan)
-  const date = value => new Date(value).toLocaleDateString('en-US',{month:'short', day:'numeric',year:'numeric',timeZone:'UTC'})
-  $('#headline').textContent = date(plan.start) + ' – ' + date(plan.end)
-  const metrics = [
-    ['Workdays', weekdays], ['Gross pay', money(gross)], ['Take-home', money(net)],
-    ['Stipend · ' + plan.timing.toLowerCase(), money(plan.stipend)],
-    ['Total income', money(net + plan.stipend)]
-  ]
-  $('#income').replaceChildren(...metrics.map(([label,value]) => {
-    const item = document.createElement('div')
-    const number = document.createElement('strong')
-    number.textContent = value
-    item.append(label, number)
-    return item
-  }))
-  const sort = $('#sort').value
-  const rows = homes.map((home,index)=>{
-    const complete = ['rent','utilities','fee','deposit','fare'].every(k=>Number.isFinite(home[k]))
-    return {...home,index,complete,...(complete ? estimate(plan,home) : {})}
-  })
-    .filter(h=>!$('#filter').checked || h.bath === 'Private')
-    .sort((a,b)=>a[sort]==null ? Number(b[sort]!=null) : b[sort]==null ? -1 : (a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
-  $('#cards').textContent = rows.length ? '' : 'No listings to show. Add a listing or clear the private bath filter.'
-  for (const h of rows) {
-    const card = document.createElement('article')
-    card.innerHTML = `
-      <div class="name"><h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
-        <span>${money(h.rent)}/mo · ${h.bath === 'Private' ? 'Private' : 'Shared'} bath</span>
-      </div>
-      <p class="route"><b></b> · ${h.minutes}–${h.minutes+h.delay} min<span>${h.walk} min walk · ${h.transfers} transfer${h.transfers===1?'':'s'}</span></p>
-      <div class="value"><span>Total cost</span>${money(h.cost)}</div>
-      <div class="value move ${h.move<0?'negative':''}"><span>Move-in cash left</span>${money(h.move)}${h.move<0?'<em>Shortfall</em>':''}</div>
-      <div class="value ${h.closing<0?'negative':''}"><span>End cash</span>${money(h.closing)}${h.closing<0?'<em>Shortfall</em>':''}</div>
-      <div class="value savings ${h.savings<0?'negative':''}"><span>Projected savings</span>${money(h.savings)}${h.savings<0?'<em>Loss</em>':''}
-        <div class="track" aria-hidden="true"><i style="width:${Math.max(0,100*h.savings/(net+plan.stipend||1))}%"></i></div>
-      </div>
-      <div class="actions"><button>Edit</button><button>Remove</button></div>
-      <details><summary>Cost breakdown</summary>
-      <p>Housing ${money(h.housing)} · Fees ${money(h.fee)} · Travel ${money(h.travel)} · Living ${money(h.living)}</p>
-      Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.</details>`
-    card.querySelector('h3').textContent = h.name
-    const extra = [h.beds!=null && h.beds+' bedrooms',h.baths!=null && h.baths+' baths',h.amenities,h.availability].filter(Boolean)
-    const subtitle = card.querySelector('.name span')
-    subtitle.textContent = (h.rent==null?'Rent unknown':money(h.rent)+'/mo')+' · '+(h.bath==='Unknown'?'Bath unknown':h.bath+' bath')
-    if (extra.length) {
-      const info=document.createElement('span')
-      info.textContent=extra.join(' · ')
-      subtitle.after(info)
-    }
-    const route=card.querySelector('p')
-    const mode=route.querySelector('b')
-    mode.textContent=h.mode || 'Mode unknown'
-    const timing=h.minutes==null?'Time unknown':h.minutes+(h.delay==null?' min · delay unknown':'–'+(h.minutes+h.delay)+' min')
-    const notes=document.createElement('span')
-    notes.textContent=(h.walk==null?'Walk unknown':h.walk+' min walk')+' · '+(h.transfers==null?'Transfers unknown':h.transfers+' transfer'+(h.transfers===1?'':'s'))
-    route.replaceChildren(mode,' · '+timing,notes)
-    if (!h.complete) {
-      card.querySelectorAll('.value').forEach(el=>el.replaceChildren(el.querySelector('span'),'—'))
-      card.querySelector('details').replaceWith(Object.assign(document.createElement('small'),{textContent:'Add missing costs to compare'}))
-    }
-    const link = card.querySelector('a')
-    if (/^https?:\/\//.test(h.url)) link.href = h.url
-    else link.remove()
-    card.querySelector('button').onclick = ()=>edit(h.index)
-    card.querySelector('button:last-child').onclick = ()=>{
-      if (confirm('Remove this listing?')) { homes.splice(h.index,1); save() }
-    }
-    card.querySelectorAll('button, summary').forEach(control => {
-      control.setAttribute('aria-label', control.textContent + ' for ' + h.name)
-    })
-    $('#cards').append(card)
-  }
-}
 $('#configure').onclick = ()=>edit()
 $('#cancel').onclick = ()=>$('dialog').close()
 $('#add').onclick = ()=>edit(state.homes.length)
@@ -235,4 +151,28 @@ $('#description').oninput=()=>{
 $('#extract').onclick=()=>{
   lookupVersion++
   suggestFields(fromDescription($('#description').value),'Local text suggestions only. Check against the original.')
+}
+
+$('#exportData').onclick = () => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+  link.download = 'waypoint.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+$('#importData').onclick = () => $('#backup').click()
+$('#backup').onchange = async event => {
+  const [file] = event.target.files
+  event.target.value = ''
+  if (!file) return
+  let next
+  try {
+    next = decode(await file.text())
+  } catch {
+    alert('Invalid or unsupported Waypoint backup. Nothing changed.')
+    return
+  }
+  if (!confirm('Replace this plan and shortlist with the backup?')) return
+  state = next
+  save()
 }
