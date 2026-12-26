@@ -19,3 +19,20 @@ Baseline d3b40f3 on review/design-import. Line references below use that revisio
 Local Chromium, Lighthouse 12 default mobile and desktop preset, one run per page and device, performance / accessibility / best practices. All four runs scored 100 / 100 / 100. These are lab observations, not a guarantee of field performance.
 
 Bytes before compression over HTTP: index.html 8389, app.html 3392, style.css 12468, app.js 11947, model.js 1240, import.js 5047, 14 PNGs 901317.
+
+## Final measurements
+
+Same Lighthouse setup. Each entry is performance / accessibility / best practices.
+
+| Page | Desktop before | Desktop after | Mobile before | Mobile after |
+|---|---|---|---|---|
+| index.html | 100/100/100 | 100/100/100 | 100/100/100 | 100/100/100 |
+| app.html | 100/100/100 | 100/100/100 | 100/100/100 | 100/100/100 |
+
+The first module build showed 0.363 desktop layout shift and performance 83. Loading the entry module from the head with render blocking removed that regression in Chromium. Validate on other browsers before drawing broader conclusions.
+
+Final bytes: index.html 8389, app.html 3561, style.css 12429, app.js 6839, model.js 1812, import.js 5732, render.js 5844, storage.js 2429, state.js 1650. The 14 losslessly compressed PNGs total 644242 bytes (28.5% smaller). These are disk sizes, not the amount downloaded on first paint. Recompress regenerated images with ZopfliPNG and compare decoded pixels.
+
+21 tests pass. Node reports 100% line, branch and function coverage for model.js and import.js. All six browser smoke cases pass. Typing still causes zero dashboard renders. Saving a rent edit calls render once but replaces only the edited article and zero income values, measured by tracking connected DOM nodes. Validation is cleared once after an error instead of scanning fields on every input. No timer is needed on the save path.
+
+No change to the money rounding policy, weekend rules, deposit refund or stipend formulas. Manual trips count twice per working day, without adding the optional delay or double-counting walking. The two backup controls in the footer and trip totals are the intentional additions.

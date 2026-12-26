@@ -1,4 +1,4 @@
-import {term, estimate} from './model.js'
+import {term, estimate, commuteHours} from './model.js'
 
 const $ = selector => document.querySelector(selector)
 const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
@@ -53,7 +53,7 @@ export function render({plan, homes}, edit, remove) {
   rows.forEach((h,position) => {
     let card = cards.get(h)
     if (!card) {
-      card = buildCard(h, net, plan, edit, remove)
+      card = buildCard(h, totals, plan, edit, remove)
       cards.set(h,card)
     }
     const details = card.querySelector('details')
@@ -62,7 +62,8 @@ export function render({plan, homes}, edit, remove) {
   })
 }
 
-function buildCard(h, net, plan, edit, remove) {
+function buildCard(h, totals, plan, edit, remove) {
+  const {net, weekdays} = totals
   const card = document.createElement('article')
   card.innerHTML = `
     <div class="name"><h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
@@ -95,6 +96,12 @@ function buildCard(h, net, plan, edit, remove) {
   const notes=document.createElement('span')
   notes.textContent=(h.walk==null?'Walk unknown':h.walk+' min walk')+' · '+(h.transfers==null?'Transfers unknown':h.transfers+' transfer'+(h.transfers===1?'':'s'))
   route.replaceChildren(mode,' · '+timing,notes)
+  const hours = commuteHours(weekdays,h.minutes)
+  if (hours != null) {
+    const estimate = document.createElement("span")
+    estimate.textContent = hours.toLocaleString("en-US",{maximumFractionDigits:2}) + " h total (est.)"
+    route.append(estimate)
+  }
   if (!h.complete) {
     card.querySelectorAll('.value').forEach(el=>el.replaceChildren(el.querySelector('span'),'—'))
     card.querySelector('details').replaceWith(Object.assign(document.createElement('small'),{textContent:'Add missing costs to compare'}))

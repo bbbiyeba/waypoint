@@ -58,3 +58,5 @@ Consider opt-in AI provider support and morning alerts only after explicit appro
 ## Local backups
 
 Choose **Export JSON** below the shortlist to download the plan and all listings, including filtered listings. Keep this file private. **Import JSON** validates the entire backup before asking to replace the current plan. Existing unversioned records migrate to version 1 under the same waypoint-v1 key. If stored data is unreadable or from an unsupported version, the session stays in memory to protect the original. Export before closing that tab. Quota errors also leave edits in memory.
+
+Commute totals estimate two typical one-way trips per weekday. Walking is already included. Delay is excluded. Unknown one-way time leaves the total blank. See [AUDIT.md](AUDIT.md) for benchmarks and tradeoffs.

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {term, estimate} from './model.js'
+import {term, estimate, commuteHours} from './model.js'
 const p = {start:'2028-02-28', end:'2028-03-03', hours:40, rate:20, percent:75,
   stipend:500, cash:100, daily:10, timing:'Before move-in'}
 const h = {rent:840, utilities:60, fee:50, deposit:200, fare:4}
@@ -52,4 +52,10 @@ test('zero values, fractional proration and stipend timing', () => {
   const free = {rent:0,utilities:0,fee:0,fare:0,deposit:0}
   assert.ok(Object.values(estimate(zero,free)).every(v=>v===0))
   assert.equal(estimate(zero,{...free,rent:1}).cost,1/6)
+})
+
+test('estimated round trips exclude delay and distinguish unknown from zero', () => {
+  for (const [days,minutes,total] of [
+    [60,42,84],[60,26,52],[60,13,26],[1,15,0.5],[0,15,0],[60,0,0],[60,null,null],[60,undefined,null]
+  ]) assert.equal(commuteHours(days,minutes),total)
 })
