@@ -28,3 +28,7 @@ For optional browser tests, leave the server running. In a Python virtual enviro
 ## Roadmap
 
 Add separate lease dates, a paycheck calendar and optional timetable imports for agencies that permit GTFS reuse. Keep scheduled times distinct from observed trips and manual estimates.
+
+## License
+
+[MIT License](LICENSE) © 2026 Bryce Biyeba.
