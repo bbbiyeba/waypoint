@@ -2,6 +2,8 @@
 
 A local internship relocation planner. Compare the cash needed to move into a rental with the savings you expect to keep after your internship.
 
+**Live preview:** [waypoint-bryce.vercel.app](https://waypoint-bryce.vercel.app/) (Vercel sign-in required while private).
+
 ## Run
 
 From this directory, run `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000 and select **Open Waypoint**, or visit http://127.0.0.1:8000/app.html directly. No build, account or API key required.
