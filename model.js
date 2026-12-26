@@ -34,4 +34,4 @@ function estimate(plan, home) {
     (plan.timing === 'After internship' ? plan.stipend : 0)
   return {housing, travel, living, cost, savings, due, move, closing}
 }
-if (typeof module !== 'undefined') module.exports = {term, estimate}
+export { term, estimate }

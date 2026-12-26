@@ -1,6 +1,6 @@
-const test=require('node:test')
-const assert=require('node:assert/strict')
-const {fromDescription:parse,fromLink,listingURL}=require('./import')
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {fromDescription as parse,fromLink,listingURL} from './import.js'
 test('monthly rent, room details and literal availability',()=>{
   assert.deepEqual(parse('Oak House\n$1,450/month\n2 BR 1.5 baths\nPrivate bathroom\nAvailable Jun 2 – Aug 9\nAmenities: WiFi, gym\nDeposit: $500'),{
     name:'Oak House',rent:1450,beds:'2',baths:'1.5',bath:'Private',availability:'Available Jun 2 – Aug 9',amenities:'WiFi, gym',deposit:500})

@@ -71,4 +71,4 @@ async function fromLink(raw, request=fetch) {
   }
   return {fields,note:Object.keys(fields).length?'Suggestions from the URL wording only. Paste the listing text for more.':'Link kept. No direct feed for this site. Paste the description below.'}
 }
-if (typeof module!=='undefined') module.exports={listingURL,fromDescription,fromLink}
+export { listingURL, fromDescription, fromLink }

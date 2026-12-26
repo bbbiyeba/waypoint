@@ -1,35 +1,18 @@
-const $ = selector => document.querySelector(selector)
-const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
-const demo = {
-  version:1,
-  plan: {start:'2027-06-07', end:'2027-08-27', rate:25, hours:40, percent:78,
-    stipend:1800, timing:'First paycheck', cash:2400, daily:24},
-  homes: [
-    {name:'Cedar House', rent:950, utilities:95, fee:85, deposit:550, bath:'Shared',
-      mode:'Bus', minutes:42, delay:15, walk:9, transfers:1, fare:5},
-    {name:'Juniper Lofts', rent:1450, utilities:80, fee:100, deposit:1100, bath:'Private',
-      mode:'Walk', minutes:13, delay:4, walk:13, transfers:0, fare:0},
-    {name:'Parkside Flats', rent:1120, utilities:70, fee:60, deposit:700, bath:'Private',
-      mode:'Rail', minutes:26, delay:8, walk:6, transfers:0, fare:6}
-  ]
-}
-const planFields = {
-  start:['Start date','date'], end:['End date','date'], rate:['Hourly pay ($)'],
-  hours:['Hours / week','number',168], percent:['Take-home (%)','number',100],
-  stipend:['Net stipend ($)'], timing:['Stipend arrival',['Before move-in','First paycheck','After internship']],
-  cash:['Starting cash ($)'], daily:['Living / day ($)']
-}
-const homeFields = {
-  name:['Listing name','text'], url:['Link (optional)','url'], rent:['Rent / month ($)'],
-  utilities:['Other monthly costs ($)'], fee:['One-time fees ($)'], deposit:['Refundable deposit ($)'],
-  bath:['Bathroom',['Unknown','Private','Shared']], mode:['Travel mode','text'],
-  minutes:['One way (min)'], delay:['Possible delay (min)'], walk:['Walk included (min)'],
-  transfers:['Transfers'], fare:['Round trip ($)'],
-  beds:['Bedrooms','number',100], baths:['Bathrooms','number',100],
-  amenities:['Amenities','text'], availability:['Availability (as listed)','text']
-}
+import {demo, planFields, homeFields} from './state.js'
+import {render as draw} from './render.js'
+import {load, persist, decode} from './storage.js'
+import {listingURL, fromLink, fromDescription} from './import.js'
 
-let state = load(demo)
+const $ = selector => document.querySelector(selector)
+const reportStatus = message => { $('#status').textContent = message }
+let state = load(demo, reportStatus)
+const render = () => draw(state, edit, remove)
+
+function remove(index) {
+  if (!confirm('Remove this listing?')) return
+  state.homes.splice(index,1)
+  save()
+}
 
 function edit(index) {
   const planning = index === undefined
@@ -89,85 +72,10 @@ function edit(index) {
 }
 
 function save() {
-  persist(state)
+  persist(state, reportStatus)
   render()
 }
 
-function render() {
-  const {plan, homes} = state
-  const {net, gross, weekdays} = term(plan)
-  const date = value => new Date(value).toLocaleDateString('en-US',{month:'short', day:'numeric',year:'numeric',timeZone:'UTC'})
-  $('#headline').textContent = date(plan.start) + ' – ' + date(plan.end)
-  const metrics = [
-    ['Workdays', weekdays], ['Gross pay', money(gross)], ['Take-home', money(net)],
-    ['Stipend · ' + plan.timing.toLowerCase(), money(plan.stipend)],
-    ['Total income', money(net + plan.stipend)]
-  ]
-  $('#income').replaceChildren(...metrics.map(([label,value]) => {
-    const item = document.createElement('div')
-    const number = document.createElement('strong')
-    number.textContent = value
-    item.append(label, number)
-    return item
-  }))
-  const sort = $('#sort').value
-  const rows = homes.map((home,index)=>{
-    const complete = ['rent','utilities','fee','deposit','fare'].every(k=>Number.isFinite(home[k]))
-    return {...home,index,complete,...(complete ? estimate(plan,home) : {})}
-  })
-    .filter(h=>!$('#filter').checked || h.bath === 'Private')
-    .sort((a,b)=>a[sort]==null ? Number(b[sort]!=null) : b[sort]==null ? -1 : (a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
-  $('#cards').textContent = rows.length ? '' : 'No listings to show. Add a listing or clear the private bath filter.'
-  for (const h of rows) {
-    const card = document.createElement('article')
-    card.innerHTML = `
-      <div class="name"><h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
-        <span></span>
-      </div>
-      <p class="route"><b></b></p>
-      <div class="value"><span>Total cost</span>${money(h.cost)}</div>
-      <div class="value move ${h.move<0?'negative':''}"><span>Move-in cash left</span>${money(h.move)}${h.move<0?'<em>Shortfall</em>':''}</div>
-      <div class="value ${h.closing<0?'negative':''}"><span>End cash</span>${money(h.closing)}${h.closing<0?'<em>Shortfall</em>':''}</div>
-      <div class="value savings ${h.savings<0?'negative':''}"><span>Projected savings</span>${money(h.savings)}${h.savings<0?'<em>Loss</em>':''}
-        <div class="track" aria-hidden="true"><i style="width:${Math.max(0,100*h.savings/(net+plan.stipend||1))}%"></i></div>
-      </div>
-      <div class="actions"><button>Edit</button><button>Remove</button></div>
-      <details><summary>Cost breakdown</summary>
-      <p>Housing ${money(h.housing)} · Fees ${money(h.fee)} · Travel ${money(h.travel)} · Living ${money(h.living)}</p>
-      Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.</details>`
-    card.querySelector('h3').textContent = h.name
-    const extra = [h.beds!=null && h.beds+' bedrooms',h.baths!=null && h.baths+' baths',h.amenities,h.availability].filter(Boolean)
-    const subtitle = card.querySelector('.name span')
-    subtitle.textContent = (h.rent==null?'Rent unknown':money(h.rent)+'/mo')+' · '+(!h.bath || h.bath==='Unknown'?'Bath unknown':h.bath+' bath')
-    if (extra.length) {
-      const info=document.createElement('span')
-      info.textContent=extra.join(' · ')
-      subtitle.after(info)
-    }
-    const route=card.querySelector('p')
-    const mode=route.querySelector('b')
-    mode.textContent=h.mode || 'Mode unknown'
-    const timing=h.minutes==null?'Time unknown':h.minutes+(h.delay==null?' min · delay unknown':'–'+(h.minutes+h.delay)+' min')
-    const notes=document.createElement('span')
-    notes.textContent=(h.walk==null?'Walk unknown':h.walk+' min walk')+' · '+(h.transfers==null?'Transfers unknown':h.transfers+' transfer'+(h.transfers===1?'':'s'))
-    route.replaceChildren(mode,' · '+timing,notes)
-    if (!h.complete) {
-      card.querySelectorAll('.value').forEach(el=>el.replaceChildren(el.querySelector('span'),'—'))
-      card.querySelector('details').replaceWith(Object.assign(document.createElement('small'),{textContent:'Add missing costs to compare'}))
-    }
-    const link = card.querySelector('a')
-    if (/^https?:\/\//.test(h.url)) link.href = h.url
-    else link.remove()
-    card.querySelector('button').onclick = ()=>edit(h.index)
-    card.querySelector('button:last-child').onclick = ()=>{
-      if (confirm('Remove this listing?')) { homes.splice(h.index,1); save() }
-    }
-    card.querySelectorAll('button, summary').forEach(control => {
-      control.setAttribute('aria-label', control.textContent + ' for ' + h.name)
-    })
-    $('#cards').append(card)
-  }
-}
 $('#configure').onclick = ()=>edit()
 $('#cancel').onclick = ()=>$('dialog').close()
 $('#add').onclick = ()=>edit(state.homes.length)

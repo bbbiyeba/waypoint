@@ -1,3 +1,7 @@
+import {term} from './model.js'
+import {listingURL} from './import.js'
+import {planFields,homeFields} from './state.js'
+
 const storageKey = 'waypoint-v1'
 let writable = true
 
@@ -40,26 +44,28 @@ function validate(data) {
   return data
 }
 
-function load(fallback) {
+function load(fallback, reportStatus) {
   try {
     const raw = localStorage.getItem(storageKey)
     if (raw === null) return fallback
     const data = decode(raw)
-    if (!Object.hasOwn(JSON.parse(raw),'version')) persist(data)
+    if (!Object.hasOwn(JSON.parse(raw),'version')) persist(data, reportStatus)
     return data
   } catch {
     writable = false
-    $('#status').textContent = 'Session only · saved data unavailable'
+    reportStatus('Session only · saved data unavailable')
     return fallback
   }
 }
 
-function persist(data) {
+function persist(data, reportStatus) {
   if (!writable) return
   try {
     localStorage.setItem(storageKey, JSON.stringify(data))
-    $('#status').textContent = 'Saved in this browser'
+    reportStatus('Saved in this browser')
   } catch {
-    $('#status').textContent = 'Changes could not be saved'
+    reportStatus('Changes could not be saved')
   }
 }
+
+export {load, persist, decode}

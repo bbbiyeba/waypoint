@@ -1,6 +1,6 @@
-const test = require('node:test')
-const assert = require('node:assert/strict')
-const {term, estimate} = require('./model')
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {term, estimate} from './model.js'
 const p = {start:'2028-02-28', end:'2028-03-03', hours:40, rate:20, percent:75,
   stipend:500, cash:100, daily:10, timing:'Before move-in'}
 const h = {rent:840, utilities:60, fee:50, deposit:200, fare:4}
