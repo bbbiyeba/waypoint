@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector)
-const money = amount => amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
+const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
 const key = 'waypoint-v1'
 const demo = {
   plan: {start:'2027-06-07', end:'2027-08-27', rate:25, hours:40, percent:78,
@@ -25,9 +25,11 @@ const planFields = {
 const homeFields = {
   name:['Listing name','text'], url:['Link (optional)','url'], rent:['Rent / month ($)'],
   utilities:['Other monthly costs ($)'], fee:['One-time fees ($)'], deposit:['Refundable deposit ($)'],
-  bath:['Bathroom',['Private','Shared']], mode:['Travel mode','text'],
+  bath:['Bathroom',['Unknown','Private','Shared']], mode:['Travel mode','text'],
   minutes:['One way (min)'], delay:['Possible delay (min)'], walk:['Walk included (min)'],
-  transfers:['Transfers'], fare:['Round trip ($)']
+  transfers:['Transfers'], fare:['Round trip ($)'],
+  beds:['Bedrooms','number',100], baths:['Bathrooms','number',100],
+  amenities:['Amenities','text'], availability:['Availability (as listed)','text']
 }
 
 function edit(index) {
@@ -36,6 +38,13 @@ function edit(index) {
   const fields = planning ? planFields : homeFields
   $('#title').textContent = planning ? 'Internship plan' : 'Housing details'
   $('#fields').replaceChildren()
+  $('#hint').hidden = planning
+  $('#importer').hidden = planning || !!state.homes[index]
+  $('#pasteLink').setCustomValidity('')
+  $('#pasteLink').value = $('#description').value = $('#notice').textContent = ''
+  $('#proof').hidden = true
+  $('#manual').hidden = false
+  lookupVersion++
   for (const [name,[label,type='number',max=9999999]] of Object.entries(fields)) {
     const wrapper = document.createElement('label')
     wrapper.textContent = label
@@ -52,9 +61,11 @@ function edit(index) {
       if (type === 'url') input.pattern = 'https?://.+'
     }
     input.name = name
-    input.required = name !== 'url'
+    input.required = planning || name === 'name'
     input.value = data[name] ?? input.value
+    if (!input.required && !input.options) input.placeholder='Unknown'
     input.oninput = () => $('#fields').querySelectorAll('input').forEach(el => el.setCustomValidity(''))
+    if (name==='url' && !$('#importer').hidden) wrapper.hidden=true
     wrapper.append(input)
     $('#fields').append(wrapper)
   }
@@ -62,9 +73,12 @@ function edit(index) {
     event.preventDefault()
     const form = event.currentTarget
     const values = Object.fromEntries([...new FormData(form)].map(([k,v]) =>
-      [k,form.elements[k].type === 'number' ? Number(v) : v.trim()]))
+      [k,v === '' ? null : form.elements[k].type === 'number' ? Number(v) : v.trim()]))
     if (planning && values.end < values.start) form.elements.end.setCustomValidity('Choose a later end date.')
-    if (!planning && values.walk > values.minutes) form.elements.walk.setCustomValidity('Walking cannot exceed the total.')
+    if (!planning && values.url) {
+      try { listingURL(values.url) } catch { form.elements.url.setCustomValidity('Use a public HTTP(S) link without credentials.') }
+    }
+    if (!planning && values.minutes != null && values.walk > values.minutes) form.elements.walk.setCustomValidity('Walking cannot exceed the total.')
     if (!form.reportValidity()) return
     if (planning) state.plan = values
     else state.homes[index] = values
@@ -98,9 +112,12 @@ function render() {
     return item
   }))
   const sort = $('#sort').value
-  const rows = homes.map((home,index)=>({...home,index,...estimate(plan,home)}))
+  const rows = homes.map((home,index)=>{
+    const complete = ['rent','utilities','fee','deposit','fare'].every(k=>Number.isFinite(home[k]))
+    return {...home,index,complete,...(complete ? estimate(plan,home) : {})}
+  })
     .filter(h=>!$('#filter').checked || h.bath === 'Private')
-    .sort((a,b)=>(a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
+    .sort((a,b)=>a[sort]==null ? Number(b[sort]!=null) : b[sort]==null ? -1 : (a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
   $('#cards').textContent = rows.length ? '' : 'No matches. Add housing or clear the filter.'
   for (const h of rows) {
     const card = document.createElement('article')
@@ -120,7 +137,25 @@ function render() {
       <p>Housing ${money(h.housing)} · Fees ${money(h.fee)} · Travel ${money(h.travel)} · Living ${money(h.living)}</p>
       Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.</details>`
     card.querySelector('h3').textContent = h.name
-    card.querySelector('p b').textContent = h.mode
+    const extra = [h.beds!=null && h.beds+' bedrooms',h.baths!=null && h.baths+' baths',h.amenities,h.availability].filter(Boolean)
+    const subtitle = card.querySelector('.name span')
+    subtitle.textContent = (h.rent==null?'Rent unknown':money(h.rent)+'/mo')+' · '+(h.bath==='Unknown'?'Bath unknown':h.bath+' bath')
+    if (extra.length) {
+      const info=document.createElement('span')
+      info.textContent=extra.join(' · ')
+      subtitle.after(info)
+    }
+    const route=card.querySelector('p')
+    const mode=route.querySelector('b')
+    mode.textContent=h.mode || 'Mode unknown'
+    const timing=h.minutes==null?'Time unknown':h.minutes+(h.delay==null?' min · delay unknown':'–'+(h.minutes+h.delay)+' min')
+    const notes=document.createElement('span')
+    notes.textContent=(h.walk==null?'Walk unknown':h.walk+' min walk')+' · '+(h.transfers==null?'Transfers unknown':h.transfers+' transfer'+(h.transfers===1?'':'s'))
+    route.replaceChildren(mode,' · '+timing,notes)
+    if (!h.complete) {
+      card.querySelectorAll('.value').forEach(el=>el.replaceChildren(el.querySelector('span'),'—'))
+      card.querySelector('details').replaceWith(Object.assign(document.createElement('small'),{textContent:'Add missing costs to compare'}))
+    }
     const link = card.querySelector('a')
     if (/^https?:\/\//.test(h.url)) link.href = h.url
     else link.remove()
@@ -147,3 +182,64 @@ function changeDraft() {
 }
 window.addEventListener('hashchange', changeDraft)
 changeDraft()
+
+let lookupVersion = 0
+const field = name => $('form').elements.namedItem(name)
+function suggestFields(fields,note) {
+  const applied=[]
+  for (const [key,value] of Object.entries(fields)) {
+    const el=field(key)
+    if (el.value && el.value!=='Unknown' && el.dataset.suggestion!==el.value) continue
+    el.value=value
+    el.dataset.suggestion=el.value
+    el.dataset.origin=note.startsWith('Local text')?'description':'link'
+    applied.push(homeFields[key][0])
+  }
+  $('#notice').textContent=note+' '+(applied.length?'Review '+applied.join(', ')+'.':'No new fields filled.')
+}
+async function readLink() {
+  const version=++lookupVersion
+  const raw=$('#pasteLink').value.trim()
+  $('#proof').hidden=true
+  try {
+    field('url').value=listingURL(raw).href
+    $('#notice').textContent='Checking source…'
+    const result=await fromLink(raw)
+    if(version!==lookupVersion) return
+    suggestFields(result.fields,result.note)
+    if(result.source) {
+      $('#proof').href=result.source
+      $('#proof').hidden=false
+    }
+  } catch (e) {
+    if(version===lookupVersion) $('#notice').textContent='Could not read this link. Check the URL or paste the listing description.'
+  }
+}
+$('#lookup').onclick=readLink
+$('#pasteLink').oninput=()=>{
+  lookupVersion++
+  $('#proof').hidden=true
+  $('#notice').textContent=''
+  for (const el of $('#fields').querySelectorAll('[data-suggestion]')) {
+    if (el.dataset.suggestion===el.value) el.value=el.name==='bath'?'Unknown':''
+    delete el.dataset.suggestion
+  }
+  const raw=$('#pasteLink').value.trim()
+  try { field('url').value=raw ? listingURL(raw).href : '' }
+  catch { field('url').value='' }
+  $('#pasteLink').setCustomValidity(raw&&!field('url').value?'Enter a public HTTP(S) URL or clear this field.':'')
+}
+$('#pasteLink').onpaste=()=>setTimeout(readLink,0)
+$('#pasteLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();readLink()}}
+$('#manual').onclick=()=>{lookupVersion++;$('#pasteLink').value='';$('#pasteLink').setCustomValidity('');$('#importer').hidden=true;field('url').parentNode.hidden=false;field('name').focus()}
+$('#description').oninput=()=>{
+  for (const el of $('#fields').querySelectorAll('[data-origin="description"]')) {
+    if (el.dataset.suggestion===el.value) el.value=el.name==='bath'?'Unknown':''
+    delete el.dataset.suggestion
+    delete el.dataset.origin
+  }
+}
+$('#extract').onclick=()=>{
+  lookupVersion++
+  suggestFields(fromDescription($('#description').value),'Local text suggestions only. Check against the original.')
+}

@@ -20,7 +20,18 @@
 <footer>Fictional starting data · <span id="status">Saved in this browser</span>
 <p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p></footer>
 </main>
-<dialog aria-labelledby="title"><form><h2 id="title"></h2><div id="fields"></div>
+<dialog aria-labelledby="title"><form><h2 id="title"></h2><section id="importer" hidden>
+<label for="pasteLink">Listing URL</label>
+<div class="row"><input id="pasteLink" type="url" placeholder="https://…" autocomplete="off"><button id="lookup" type="button">Read link</button></div>
+<p>Only NYC Housing Connect lottery IDs go to <a href="https://data.cityofnewyork.us/d/vy5i-a666" target="_blank" rel="noreferrer">NYC Open Data</a>. Other links stay local. Use a public link without access tokens.</p>
+<label for="description">Listing description</label>
+<textarea id="description" maxlength="12000" rows="4" placeholder="Paste details here for Airbnb, Furnished Finder or any listing. Include the monthly price and availability."></textarea>
+<button type="button" id="extract">Extract text locally</button>
+<button type="button" id="manual">Enter manually</button>
+<p role="status" id="notice"></p><a id="proof" hidden target="_blank" rel="noreferrer">View source record ↗</a>
+</section>
+<p id="hint">Review unverified suggestions. Blank fields are unknown. Enter zero only for confirmed zero costs. Incomplete listings stay outside projections.</p>
+<div id="fields"></div>
 <div class="row"><button type="button" id="cancel">Cancel</button><button>Save changes</button></div></form></dialog>
-<script src="model.js"></script><script src="app.js"></script>
+<script src="model.js"></script><script src="import.js"></script><script src="app.js"></script>
 </html>

@@ -103,3 +103,15 @@ button,select{padding:10px 8px}
 .folio #cards{gap:22px}
 .actions button,summary{padding:10px 0}
 }
+#importer{padding:12px 0}
+#importer .row{gap:8px;margin:6px 0}
+#pasteLink{min-width:0;flex:1;font-size:16px}
+#description{display:block;width:100%;padding:10px;font:16px/1.35 Arial,sans-serif;margin:6px 0 12px;border:1px solid var(--line);background:var(--paper);color:inherit;resize:vertical}
+#importer p,#hint{font-size:13px;color:var(--quiet);margin:10px 0 16px}
+#importer button{margin:3px 0}
+#notice:not(:empty),#hint{background:var(--tint);padding:12px}
+#fields [data-suggestion]{border-color:var(--accent)}
+article>small{grid-column:2/-1}
+@media(max-width:700px){article>small{grid-column:span 2}}
+
+#fields label[hidden]{display:none}
