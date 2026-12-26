@@ -30,3 +30,33 @@ test('only numeric ID reaches open data, no guessed lease dates',async()=>{
 test('failed feed requests remain failures',async()=>{
   await assert.rejects(fromLink('https://housingconnect.nyc.gov/PublicWeb/details/123',async()=>({ok:false})))
 })
+
+test('description variants and rejection rules',()=>{
+  for (const [text,expected] of [
+    ['',{}],['Title: Birch',{name:'Birch'}],['2 br | Shared bath',{beds:'2',bath:'Shared'}],
+    ['1–2 beds',{}],['1 bath;2 baths',{}],['Parking • wifi • Parking',{name:'Parking',amenities:'Parking, wifi'}],
+    ['Monthly utilities: $80, cleaning fee $45.50',{utilities:80,fee:45.5}],
+    ['Monthly rent: $0',{rent:0}],['$123 CAD monthly',{}],['$45.123 monthly',{}],
+    ['2 bedrooms, 1.5 baths',{beds:'2',baths:'1.5'}],
+    ['Move-in date: May',{availability:'Move-in date: May'}],
+    ['Amenities: no gym',{}],['$300 + utilities',{}],['$300 $450 monthly',{}]
+  ]) assert.deepEqual(parse(text),expected,text)
+})
+
+test('reject malformed links and preserve opaque slugs',async()=>{
+  for (const raw of ['https://','https://a b','https://%'])
+    assert.throws(()=>listingURL(raw))
+  for (const path of ['/','/%zz','/123','/1-2-3']) {
+    const result=await fromLink('https://example.org'+path,()=>assert.fail())
+    assert.deepEqual(result.fields,{})
+  }
+})
+
+test('NYC requires a matching named rental and reports actual deadline',async()=>{
+  const url='https://housingconnect.nyc.gov/PublicWeb/details/7'
+  const row={lottery_id:7,development_type:'Rental',lottery_name:'Maple',lottery_end_date:'2028-01-01T12:00'}
+  const feed=data=>async()=>({ok:true,json:async()=>data})
+  for (const rows of [[],[{...row,lottery_id:8}],[{...row,development_type:'Sale'}],[{...row,lottery_name:''}]])
+    await assert.rejects(fromLink(url,feed(rows)),/No matching/)
+  assert.match((await fromLink(url,feed([row]))).note,/2028-01-01/)
+})
