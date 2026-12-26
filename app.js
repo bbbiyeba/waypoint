@@ -25,7 +25,6 @@ function edit(index) {
   $('#pasteLink').setCustomValidity('')
   $('#pasteLink').value = $('#description').value = $('#notice').textContent = ''
   $('#proof').hidden = true
-  $('#manual').hidden = false
   lookupVersion++
   for (const [name,[label,type='number',max=9999999]] of Object.entries(fields)) {
     const wrapper = document.createElement('label')
