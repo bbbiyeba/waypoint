@@ -1,6 +1,7 @@
 const $ = selector => document.querySelector(selector)
 const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
 const demo = {
+  version:1,
   plan: {start:'2027-06-07', end:'2027-08-27', rate:25, hours:40, percent:78,
     stipend:1800, timing:'First paycheck', cash:2400, daily:24},
   homes: [
@@ -232,4 +233,28 @@ $('#description').oninput=()=>{
 $('#extract').onclick=()=>{
   lookupVersion++
   suggestFields(fromDescription($('#description').value),'Local text suggestions only. Check against the original.')
+}
+
+$('#exportData').onclick = () => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+  link.download = 'waypoint.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+$('#importData').onclick = () => $('#backup').click()
+$('#backup').onchange = async event => {
+  const [file] = event.target.files
+  event.target.value = ''
+  if (!file) return
+  let next
+  try {
+    next = decode(await file.text())
+  } catch {
+    alert('Invalid or unsupported Waypoint backup. Nothing changed.')
+    return
+  }
+  if (!confirm('Replace this plan and shortlist with the backup?')) return
+  state = next
+  save()
 }

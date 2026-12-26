@@ -19,8 +19,11 @@
 <p>One-way estimates include walking. Check routes before you commit.</p>
 <div class="columns" aria-hidden="true"><span>Listing</span><span>Commute</span><span>Total cost</span><span>Move-in cash left</span><span>End cash</span><span>Savings</span></div>
 <div id="cards" aria-live="polite"></div></section>
-<footer>Sample listings are fictional.  <span id="status">Saved in this browser</span>
-<p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p></footer>
+<footer>Sample listings are fictional.  <span id="status" role="status">Saved in this browser</span>
+<p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p><div class="actions">
+<button id="exportData">Export JSON</button><button id="importData">Import JSON</button>
+<input id="backup" type="file" accept=".json,application/json" hidden>
+</div></footer>
 </main>
 <dialog aria-labelledby="title"><form><h2 id="title"></h2><section id="importer" hidden>
 <h3>Import a listing</h3>
