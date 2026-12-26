@@ -9,7 +9,7 @@ with sync_playwright() as api:
         page.set_default_timeout(3000)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto('http://127.0.0.1:8000/')
+        page.goto('http://127.0.0.1:8000/app.html')
         assert page.locator('article').count() == 3
         assert page.evaluate('document.body.scrollWidth <= innerWidth')
         page.click('#configure')
@@ -17,6 +17,8 @@ with sync_playwright() as api:
         page.click('text=Save changes')
         assert 'before move-in' in page.inner_text('#income')
         page.click('#add')
+        page.click('#manual')
+        page.select_option('[name=bath]', 'Private')
         for field, value in dict(name='Test', url='https://example.org', rent=400,
                                  utilities=0, fee=0, deposit=200, mode='Bus', minutes=15,
                                  delay=5, walk=20, transfers=0, fare=2).items():
@@ -41,4 +43,46 @@ with sync_playwright() as api:
         assert not errors, errors
         print(width, 'passed')
         page.close()
+    browser.close()
+
+with sync_playwright() as api:
+    browser = api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    for width in (390, 1280):
+        for theme in ('light','dark'):
+            page = browser.new_page(color_scheme=theme, viewport={'width':width,'height':850})
+            page.set_default_timeout(2500)
+            errors, external = [], []
+            page.on('pageerror',lambda error:errors.append(str(error)))
+            page.on('request',lambda req:external.append(req.url) if req.url.startswith('https:') else None)
+            page.goto('http://127.0.0.1:8000/app.html')
+            page.click('#add')
+            assert page.evaluate("document.querySelector('dialog').scrollWidth <= document.querySelector('dialog').clientWidth")
+            page.fill('#pasteLink','javascript:alert(1)')
+            page.click('#lookup')
+            assert 'Could not' in page.inner_text('#notice')
+            page.fill('#pasteLink','https://www.airbnb.com/rooms/123')
+            page.click('#lookup')
+            assert 'No direct feed' in page.inner_text('#notice')
+            page.fill('#description','Birch House\n$1,200/month\n2 bedrooms 1 bath\nAmenities: Dishwasher\nAvailable July 2')
+            page.click('#extract')
+            assert page.input_value('[name=rent]')=='1200'
+            assert page.input_value('[name=minutes]')==''
+            assert page.locator('article').count()==3
+            page.fill('[name=name]','Edited Birch')
+            page.click('text=Save changes')
+            page.reload()
+            listing=page.locator('article').last
+            assert 'Edited Birch' in listing.inner_text()
+            assert 'Dishwasher' in listing.inner_text()
+            assert '—' in listing.inner_text() and 'NaN' not in listing.inner_text()
+            assert not external
+            page.click('#add')
+            page.route('https://data.cityofnewyork.us/**',lambda route:route.abort())
+            page.fill('#pasteLink','https://housingconnect.nyc.gov/PublicWeb/details/3249')
+            page.click('#lookup')
+            page.get_by_text('Could not read',exact=False).wait_for()
+            page.click('#cancel')
+            assert not errors, errors
+            print(theme,width,'import passed')
+            page.close()
     browser.close()

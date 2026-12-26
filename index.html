@@ -1,24 +1,129 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waypoint · Intern relocation planner</title>
-<link rel="stylesheet" href="style.css">
-<header><strong><span>⌂</span> Waypoint</strong> Intern relocation planner</header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waypoint · Housing and budgeting for interns</title>
+  <meta name="description" content="Compare housing, commute times and projected savings for your internship.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<a class="skip" href="#intro">Skip to content</a>
+<header>
+  <a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a>
+  <nav aria-label="Main"><a href="#guide">How it works</a><a href="#example">Example</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
+  <a class="cta" href="app.html">Open Waypoint</a>
+</header>
 <main>
-<section><small>YOUR INTERNSHIP</small><h1 id="headline"></h1>
-<div id="income"></div><button id="configure">Edit plan</button></section>
-<div class="row"><h2>Housing shortlist</h2><button id="add">＋ Add listing</button></div>
-<div class="row"><select aria-label="Sort listings" id="sort">
-<option value="cost">Lowest total cost</option><option value="minutes">Shortest commute</option>
-<option value="move">Most cash at move-in</option></select>
-<label><input id="filter" type="checkbox"> Private bath only</label></div>
-<p>Manual one-way estimates include walking. Routes are unverified.</p>
-<div id="cards"></div>
-<footer>Fictional starting data · <span id="status">Saved in this browser</span>
-<p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p></footer>
+  <section id="intro" class="hero">
+    <h1>Your internship, <span>after rent.</span></h1>
+    <p>Compare housing, commute times and what you’ll save by your last day.</p>
+    <div class="links"><a class="cta" href="app.html">Open Waypoint</a><a href="#guide">See how it works</a></div>
+    <figure><picture>
+    <source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="compact-dark.png" width="528" height="627">
+    <source media="(max-width: 680px)" srcset="compact-light.png" width="528" height="627">
+    <source media="(prefers-color-scheme: dark)" srcset="overview-dark.png">
+    <img src="overview-light.png" width="1800" height="872" alt="Cedar House costs $5,209 over the internship and leaves $5,951 in projected savings." >
+  </picture></figure>
+  </section>
+  <div id="guide">
+    <section class="feature">
+      <div>
+        <span class="eyebrow">01 &nbsp; / &nbsp; Financial planner</span>
+        <h2>Start with your paycheck.</h2>
+        <p>Enter your dates, hourly rate and take-home percentage. Add your stipend and choose when it arrives to see how much cash you’ll have on moving day.</p>
+      </div>
+      <figure><picture>
+    
+    <source media="(prefers-color-scheme: dark)" srcset="plan-dark.png">
+    <img src="plan-light.png" width="930" height="978" alt="The plan editor with an hourly rate of $25 and a stipend paid with the first paycheck." loading="lazy">
+  </picture></figure>
+    </section>
+    <section class="feature">
+      <div>
+        <span class="eyebrow">02 &nbsp; / &nbsp; Housing shortlist</span>
+        <h2>Price the whole stay.</h2>
+        <p>Compare rent, utilities, fees and travel for the same internship dates. Filter for a private bath or sort by cost, commute or cash left at move-in.</p>
+      </div>
+      <figure><picture>
+    
+    <source media="(prefers-color-scheme: dark)" srcset="shortlist-dark.png">
+    <img src="shortlist-light.png" width="1092" height="959" alt="A shortlist filtered to Parkside Flats and Juniper Lofts, both with private baths." loading="lazy">
+  </picture></figure>
+    </section>
+    <section class="feature">
+      <div>
+        <span class="eyebrow">03 &nbsp; / &nbsp; Listing importer</span>
+        <h2>Bring your own listings.</h2>
+        <p>Paste a link or a listing description and review the suggested details. Save what you know now and fill in missing costs before comparing savings.</p>
+      </div>
+      <figure><picture>
+    
+    <source media="(prefers-color-scheme: dark)" srcset="importer-dark.png">
+    <img src="importer-light.png" width="831" height="728" alt="The listing importer extracting monthly rent and room details from pasted text." loading="lazy">
+  </picture></figure>
+    </section>
+    <section class="feature">
+      <div>
+        <span class="eyebrow">04 &nbsp; / &nbsp; Commute</span>
+        <h2>Count the walk, too.</h2>
+        <p>Enter a typical one-way trip including the walk, then add time for delays. Waypoint shows the range alongside transfers and includes round-trip fares in your costs.</p>
+      </div>
+      <figure><picture>
+    
+    <source media="(prefers-color-scheme: dark)" srcset="commute-dark.png">
+    <img src="commute-light.png" width="1092" height="461" alt="Cedar House has a 42–57 minute bus commute with nine minutes of walking and one transfer." loading="lazy">
+  </picture></figure>
+    </section>
+    <section class="feature">
+      <div>
+        <span class="eyebrow">05 &nbsp; / &nbsp; Move-in cash vs. total savings</span>
+        <h2>Check the first month.</h2>
+        <p>A place can fit your summer budget and still leave you short on day one. See what’s left after the deposit and first rent payment, then compare it with your projected savings.</p>
+      </div>
+      <figure><picture>
+    
+    <source media="(prefers-color-scheme: dark)" srcset="cash-dark.png">
+    <img src="cash-light.png" width="1092" height="366" alt="Juniper Lofts shows a $330 move-in shortfall despite $4,910 in projected savings." loading="lazy">
+  </picture></figure>
+    </section>
+  </div>
+  <section class="example" id="example">
+    <span class="eyebrow">Worked example</span>
+    <h2>Three homes. One summer.</h2>
+    <p>At $25 an hour for 60 eight-hour days, 78% take-home pay and a $1,800 stipend add up to $11,160. This sample starts with $2,400 in cash and assumes $24 a day for living expenses.</p>
+    <table aria-label="Housing costs for the demo internship in US dollars">
+      <thead><tr><th scope="col">Listing</th><th scope="col">One way</th><th scope="col">Total expenses</th><th scope="col">Move-in cash left</th><th scope="col">Savings</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cedar House</th><td data-label="One way">42–57 min</td><td data-label="Total expenses">$5,209</td><td data-label="Move-in cash left">$720</td><td data-label="Savings">$5,951</td></tr>
+        <tr><th scope="row">Parkside Flats</th><td data-label="One way">26–34 min</td><td data-label="Total expenses">$5,641</td><td data-label="Move-in cash left">$450</td><td data-label="Savings">$5,519</td></tr>
+        <tr><th scope="row">Juniper Lofts</th><td data-label="One way">13–17 min</td><td data-label="Total expenses">$6,250</td><td data-label="Move-in cash left">-$330</td><td data-label="Savings">$4,910</td></tr>
+      </tbody>
+    </table>
+    <p>Parkside saves 16 minutes each way on a typical trip compared with Cedar House. Over the summer that costs an extra $432.</p>
+  </section>
+  <div class="reading">
+    <section id="privacy">
+      <span class="eyebrow">Privacy</span>
+      <h2>Stored in your browser.</h2>
+      <p>Waypoint needs no account. Your plan and shortlist stay in this browser profile. Clearing site data removes them.</p>
+      <p>Only a supported NYC Housing Connect link triggers an external lookup. It sends the lottery ID to NYC Open Data. Pasted descriptions are processed locally.</p>
+    </section>
+    <section id="faq">
+      <span class="eyebrow">FAQ</span>
+      <h2>Common questions</h2>
+      <details><summary>How is rent calculated?</summary><p>Waypoint counts both internship dates and prorates monthly costs over 30-day months. Check the actual lease terms before signing.</p></details>
+      <details><summary>Why does my stipend date matter?</summary><p>Only a stipend received before move-in helps cover the initial payment. Projected savings include the full stipend and assume the deposit is returned.</p></details>
+      <details><summary>Which links work?</summary><p>NYC Housing Connect rental links can return lottery details. Other links may suggest details from the URL alone. Paste listing text or enter the details yourself to fill gaps.</p></details>
+      <details><summary>Are commute times live?</summary><p>You supply the travel times and delays. Check the route with your transit provider.</p></details>
+    </section>
+  </div>
+  <section class="closing">
+    <h2>Find your fit.</h2>
+    <p>Start with three sample homes or add your own.</p>
+    <a class="cta" href="app.html">Open Waypoint</a>
+  </section>
 </main>
-<dialog aria-labelledby="title"><form><h2 id="title"></h2><div id="fields"></div>
-<div class="row"><button type="button" id="cancel">Cancel</button><button>Save changes</button></div></form></dialog>
-<script src="model.js"></script><script src="app.js"></script>
+<footer class="bottom"><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="#intro">Back to top ↑</a></footer>
+</body>
 </html>
