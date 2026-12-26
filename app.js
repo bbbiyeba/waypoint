@@ -86,6 +86,7 @@ function edit(index) {
     save()
   }
   $('dialog').showModal()
+  $('dialog').scrollTop = 0
 }
 
 function save() {
@@ -118,18 +119,18 @@ function render() {
   })
     .filter(h=>!$('#filter').checked || h.bath === 'Private')
     .sort((a,b)=>a[sort]==null ? Number(b[sort]!=null) : b[sort]==null ? -1 : (a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
-  $('#cards').textContent = rows.length ? '' : 'No matches. Add housing or clear the filter.'
+  $('#cards').textContent = rows.length ? '' : 'No listings to show. Add a listing or clear the private bath filter.'
   for (const h of rows) {
     const card = document.createElement('article')
     card.innerHTML = `
       <div class="name"><h3></h3><a target="_blank" rel="noreferrer">Listing ↗</a>
         <span>${money(h.rent)}/mo · ${h.bath === 'Private' ? 'Private' : 'Shared'} bath</span>
       </div>
-      <p><b></b> · ${h.minutes}–${h.minutes+h.delay} min<span>${h.walk} min walk · ${h.transfers} transfer${h.transfers===1?'':'s'}</span></p>
+      <p class="route"><b></b> · ${h.minutes}–${h.minutes+h.delay} min<span>${h.walk} min walk · ${h.transfers} transfer${h.transfers===1?'':'s'}</span></p>
       <div class="value"><span>Total cost</span>${money(h.cost)}</div>
-      <div class="value ${h.move<0?'negative':''}"><span>Move-in cash left</span>${money(h.move)}</div>
-      <div class="value"><span>End cash</span>${money(h.closing)}</div>
-      <div class="value savings ${h.savings<0?'negative':''}"><span>Projected savings</span>${money(h.savings)}
+      <div class="value move ${h.move<0?'negative':''}"><span>Move-in cash left</span>${money(h.move)}${h.move<0?'<em>Shortfall</em>':''}</div>
+      <div class="value ${h.closing<0?'negative':''}"><span>End cash</span>${money(h.closing)}${h.closing<0?'<em>Shortfall</em>':''}</div>
+      <div class="value savings ${h.savings<0?'negative':''}"><span>Projected savings</span>${money(h.savings)}${h.savings<0?'<em>Loss</em>':''}
         <div class="track" aria-hidden="true"><i style="width:${Math.max(0,100*h.savings/(net+plan.stipend||1))}%"></i></div>
       </div>
       <div class="actions"><button>Edit</button><button>Remove</button></div>
@@ -163,6 +164,9 @@ function render() {
     card.querySelector('button:last-child').onclick = ()=>{
       if (confirm('Remove this listing?')) { homes.splice(h.index,1); save() }
     }
+    card.querySelectorAll('button, summary').forEach(control => {
+      control.setAttribute('aria-label', control.textContent + ' for ' + h.name)
+    })
     $('#cards').append(card)
   }
 }
@@ -171,17 +175,6 @@ $('#cancel').onclick = ()=>$('dialog').close()
 $('#add').onclick = ()=>edit(state.homes.length)
 $('#sort').onchange = $('#filter').onchange = render
 render()
-
-function changeDraft() {
-  const draft = location.hash === '#folio' ? 'folio' : 'ledger'
-  document.body.className = draft
-  for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === '#' + draft) link.setAttribute('aria-current','page')
-    else link.removeAttribute('aria-current')
-  }
-}
-window.addEventListener('hashchange', changeDraft)
-changeDraft()
 
 let lookupVersion = 0
 const field = name => $('form').elements.namedItem(name)

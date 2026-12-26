@@ -9,7 +9,7 @@ with sync_playwright() as api:
         page.set_default_timeout(3000)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto('http://127.0.0.1:8000/')
+        page.goto('http://127.0.0.1:8000/app.html')
         assert page.locator('article').count() == 3
         assert page.evaluate('document.body.scrollWidth <= innerWidth')
         page.click('#configure')
@@ -48,13 +48,13 @@ with sync_playwright() as api:
 with sync_playwright() as api:
     browser = api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in (390, 1280):
-        for theme in ('ledger','folio'):
-            page = browser.new_page(viewport={'width':width,'height':850})
+        for theme in ('light','dark'):
+            page = browser.new_page(color_scheme=theme, viewport={'width':width,'height':850})
             page.set_default_timeout(2500)
             errors, external = [], []
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.on('request',lambda req:external.append(req.url) if req.url.startswith('https:') else None)
-            page.goto('http://127.0.0.1:8000/#'+theme)
+            page.goto('http://127.0.0.1:8000/app.html')
             page.click('#add')
             assert page.evaluate("document.querySelector('dialog').scrollWidth <= document.querySelector('dialog').clientWidth")
             page.fill('#pasteLink','javascript:alert(1)')
