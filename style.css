@@ -1,0 +1,34 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f5f6f0;color:#183936;font:16px/1.5 system-ui}
+header,main {width:min(1100px,92%);margin:auto}
+header {display:flex;align-items:center;gap:18px;padding:22px 0;font-size:14px}
+strong {font-size:24px;letter-spacing:-1px}
+header span {background:#cded89;padding:0 7px;border-radius:10px}
+section {background:radial-gradient(circle at 95% 130%,#376960 0 18%,transparent 18% 22%,#28564f 22% 28%,transparent 28%),#123e39;color:white;padding:clamp(20px,4vw,42px);border-radius:22px;margin-bottom:32px}
+section small {color:#cdeb90}
+small {font-weight:700;font-size:12px;letter-spacing:1px}
+h1,h2,h3 {margin:6px 0;letter-spacing:-.04em;line-height:1.2}
+h1 {font-size:clamp(26px,4vw,44px)}
+h3 {font-size:25px}
+.row {display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:8px;flex-wrap:wrap}
+button,input,select {font:inherit;border:1px solid #cdd7d2;background:white;padding:9px 13px;border-radius:10px;color:inherit}
+button,select,summary {cursor:pointer}
+button {font-weight:600}
+section button {margin-top:20px;background:#ceef90;color:#123e39;border:none}
+#add,form button:last-child {background:#174c45;color:white}
+button:hover {filter:brightness(.9)}
+#cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;align-items:start}
+article,dialog {background:white;border:1px solid #dae1d9;border-radius:18px;padding:22px;overflow-wrap:anywhere;color:inherit}
+article .row:last-child {margin:20px 0 0}
+article button:last-child {border:none;color:#647471}
+.highlight {background:#e8f5d4;padding:14px;border-radius:12px;font-size:14px}
+.highlight strong {display:block;font-size:30px}
+.negative {color:#ac381a}
+p,footer,details {color:#526866;font-size:14px}
+details,a {color:#146358}
+footer {margin:32px 0}
+dialog {width:min(540px,96%)}
+dialog::backdrop {background:#00262299}
+#fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:14px;margin:20px 0}
+#fields input,#fields select {display:block;width:100%;font-size:16px;padding:8px}
+@media(max-width:460px){#fields{grid-template-columns:1fr}header{font-size:12px}}

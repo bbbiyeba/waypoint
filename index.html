@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint · Intern relocation planner</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><span>⌂</span> Waypoint</strong> Intern relocation planner</header>
+<main>
+<section><small>YOUR INTERNSHIP</small><h1 id="headline"></h1>
+<div id="income"></div><button id="configure">Edit plan</button></section>
+<div class="row"><h2>Housing shortlist</h2><button id="add">＋ Add listing</button></div>
+<div class="row"><select aria-label="Sort listings" id="sort">
+<option value="cost">Lowest total cost</option><option value="minutes">Shortest commute</option>
+<option value="move">Most cash at move-in</option></select>
+<label><input id="filter" type="checkbox"> Private bath only</label></div>
+<p>Manual one-way estimates include walking. Routes are unverified.</p>
+<div id="cards"></div>
+<footer>Fictional starting data · <span id="status">Saved in this browser</span>
+<p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p></footer>
+</main>
+<dialog aria-labelledby="title"><form><h2 id="title"></h2><div id="fields"></div>
+<div class="row"><button type="button" id="cancel">Cancel</button><button>Save changes</button></div></form></dialog>
+<script src="model.js"></script><script src="app.js"></script>
+</html>
