@@ -1,7 +1,12 @@
 import {term, estimate, commuteHours} from './model.js'
 
 const $ = selector => document.querySelector(selector)
-const money = amount => amount == null ? '—' : amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
+const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
+const duration = new Intl.NumberFormat('en-US', {maximumFractionDigits:2})
+const pageSize = 25
+let page = 0
+let lastView
+const money = amount => amount == null ? '—' : currency.format(amount)
 // Form saves replace the edited object. Other listings keep their identity.
 let lastPlan
 const projections = new WeakMap()
@@ -32,7 +37,10 @@ export function render({plan, homes}, edit, remove) {
     lastPlan = plan
   }
   const sort = $('#sort').value
-  const rows = homes.map((home,index)=>{
+  const privateOnly = $('#filter').checked
+  if (lastView?.sort !== sort || lastView.privateOnly !== privateOnly || lastView.homes !== homes) page = 0
+  lastView = {sort, privateOnly, homes}
+  const matches = homes.map((home,index)=>{
     const cached = projections.get(home)
     if (cached?.plan === plan && cached.index === index) return cached
     const complete = ['rent','utilities','fee','deposit','fare'].every(k=>Number.isFinite(home[k]))
@@ -40,9 +48,25 @@ export function render({plan, homes}, edit, remove) {
     projections.set(home,row)
     return row
   })
-    .filter(h=>!$('#filter').checked || h.bath === 'Private')
+    .filter(h=>!privateOnly || h.bath === 'Private')
     .sort((a,b)=>a[sort]==null ? Number(b[sort]!=null) : b[sort]==null ? -1 : (a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
   const list = $('#cards')
+  const count = matches.length
+  page = Math.min(page, Math.max(0, Math.ceil(count / pageSize) - 1))
+  const start = page * pageSize
+  const rows = matches.slice(start, start + pageSize)
+  $('#pages').hidden = count <= pageSize
+  $('#range').textContent = (count ? start + 1 : 0) + '–' + (start + rows.length) + ' of ' + count
+  $('#previous').disabled = page === 0
+  $('#next').disabled = start + rows.length >= count
+  function turn(delta) {
+    page += delta
+    render({plan, homes}, edit, remove)
+    list.focus({preventScroll:true})
+    list.scrollIntoView({block:'start'})
+  }
+  $('#previous').onclick = () => turn(-1)
+  $('#next').onclick = () => turn(1)
   if (!rows.length) {
     list.textContent = 'No listings to show. Add a listing or clear the private bath filter.'
     return
@@ -78,8 +102,15 @@ function buildCard(h, totals, plan, edit, remove) {
     </div>
     <div class="actions"><button>Edit</button><button>Remove</button></div>
     <details><summary>Cost breakdown</summary>
-    <p>Housing ${money(h.housing)} · Fees ${money(h.fee)} · Travel ${money(h.travel)} · Living ${money(h.living)}</p>
-    Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.</details>`
+    </details>`
+  const breakdown = card.querySelector('details')
+  breakdown.ontoggle = () => {
+    if (!breakdown.open) return
+    const costs = document.createElement('p')
+    costs.textContent = `Housing ${money(h.housing)} · Fees ${money(h.fee)} · Travel ${money(h.travel)} · Living ${money(h.living)}`
+    breakdown.append(costs, `Due at move-in ${money(h.due)} including ${money(h.deposit)} refundable.`)
+    breakdown.ontoggle = null
+  }
   card.querySelector('h3').textContent = h.name
   const extra = [h.beds!=null && h.beds+' bedrooms',h.baths!=null && h.baths+' baths',h.amenities,h.availability].filter(Boolean)
   const subtitle = card.querySelector('.name span')
@@ -99,7 +130,7 @@ function buildCard(h, totals, plan, edit, remove) {
   const hours = commuteHours(weekdays,h.minutes)
   if (hours != null) {
     const estimate = document.createElement("span")
-    estimate.textContent = hours.toLocaleString("en-US",{maximumFractionDigits:2}) + " h total (est.)"
+    estimate.textContent = duration.format(hours) + " h total (est.)"
     route.append(estimate)
   }
   if (!h.complete) {

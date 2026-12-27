@@ -43,6 +43,39 @@ with sync_playwright() as api:
         assert not errors, errors
         print(width, 'passed')
         page.close()
+    page = browser.new_page(viewport={'width': 360, 'height': 740})
+    page.set_default_timeout(4000)
+    page.goto('http://127.0.0.1:8000/app.html')
+    page.evaluate("""async () => {
+        const {demo} = await import('./state.js')
+        const homes = Array.from({length: 501}, (_,i) => ({
+            ...demo.homes[0], name:'Room '+i, rent:900+i, bath:i%2?'Shared':'Private',
+            minutes:i===500?10:42
+        }))
+        localStorage.setItem('waypoint-v1', JSON.stringify({...demo, homes}))
+    }""")
+    page.reload()
+    assert page.locator('article').count() == 25
+    assert page.locator('details p').count() == 0
+    page.locator('article summary').first.click()
+    page.wait_for_selector('article details p')
+    page.click('#next')
+    assert page.locator('article h3').first.inner_text() == 'Room 25'
+    page.select_option('#sort', 'minutes')
+    assert page.locator('article h3').first.inner_text() == 'Room 500'
+    page.check('#filter')
+    assert page.inner_text('#range') == '1–25 of 251'
+    for _ in range(10):
+        page.click('#next')
+    assert page.locator('article').count() == 1 and page.is_disabled('#next')
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.locator('article button').last.click()
+    assert page.inner_text('#range') == '226–250 of 250'
+    page.click('#previous')
+    assert page.inner_text('#range') == '201–225 of 250'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.close()
+    print('Large shortlist passed')
     browser.close()
 
 with sync_playwright() as api:

@@ -31,7 +31,10 @@
 <option value="move">Most cash at move-in</option></select><button id="add"><span aria-hidden="true">+</span> Add listing</button></div>
 <p>One-way estimates include walking. Check routes before you commit.</p>
 <div class="columns" aria-hidden="true"><span>Listing</span><span>Commute</span><span>Total cost</span><span>Move-in cash left</span><span>End cash</span><span>Savings</span></div>
-<div id="cards" aria-live="polite"></div></section>
+<div id="cards" tabindex="-1" aria-label="Housing results" role="region"></div>
+<nav class="row" id="pages" aria-label="Listing pages" hidden>
+<button id="previous">Previous</button><span id="range" role="status"></span><button id="next">Next</button>
+</nav></section>
 <footer>Sample listings are fictional.  <span id="status" role="status">Saved in this browser</span>
 <p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p><div class="actions">
 <button id="exportData">Export JSON</button><button id="importData">Import JSON</button>
