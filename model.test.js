@@ -59,3 +59,12 @@ test('estimated round trips exclude delay and distinguish unknown from zero', ()
     [60,42,84],[60,26,52],[60,13,26],[1,15,0.5],[0,15,0],[60,0,0],[60,null,null],[60,undefined,null]
   ]) assert.equal(commuteHours(days,minutes),total)
 })
+
+test('a larger refundable deposit reduces both cash balances but leaves savings unchanged', () => {
+  const base = estimate(p,h)
+  const higher = estimate(p,{...h,deposit:h.deposit+325})
+  assert.equal(higher.move,base.move-325)
+  assert.equal(higher.closing,base.closing-325)
+  assert.equal(higher.savings,base.savings)
+  assert.equal(higher.cost,base.cost)
+})

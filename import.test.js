@@ -80,3 +80,9 @@ test('feed retries failures, shares pending requests and expires successes',asyn
   await fromLink(url+1,request)
   assert.equal(calls,36)
 })
+
+test('provider lookalikes cannot trigger a remote lookup or supply prices via query strings', async () => {
+  const url = 'https://housingconnect.nyc.gov.example.org/PublicWeb/details/123?rent=900'
+  const result = await fromLink(url, () => assert.fail('Unexpected network request'))
+  assert.deepEqual(result.fields,{})
+})

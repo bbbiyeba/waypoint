@@ -54,13 +54,66 @@ with sync_playwright() as api:
         }))
         localStorage.setItem('waypoint-v1', JSON.stringify({...demo, homes}))
     }""")
+    # Time synchronous event handling through layout, excluding automation latency.
+    # Warm up once and use medians to tolerate occasional CI scheduling pauses.
+    for width in (360, 1440):
+        page.set_viewport_size({'width':width, 'height':740})
+        page.reload()
+        metrics = page.evaluate("""() => {
+            const sort = document.querySelector('#sort')
+            const samples = {save:[], sort:[]}
+            // Count detached cards too. A slice after constructing every row would
+            // pass the DOM size check while doing work for all 501 homes.
+            let created = 0
+            const create = document.createElement.bind(document)
+            document.createElement = (tag, ...args) => {
+                if (tag === 'article') created++
+                return create(tag, ...args)
+            }
+            const measure = (key, action) => {
+                created = 0
+                const start = performance.now()
+                action()
+                document.body.offsetHeight
+                samples[key].push(performance.now() - start)
+                const cards = document.querySelector('#cards')
+                if (created > 25 || cards.children.length !== 25 || cards.querySelectorAll('*').length > 850)
+                    throw Error('Shortlist exceeded the page DOM budget')
+            }
+            for (let i = 0; i < 6; i++) {
+                document.querySelector('#configure').click()
+                document.querySelector('[name=rate]').value = 25 + i
+                measure('save', () => document.querySelector('dialog form').requestSubmit())
+                if (document.querySelector('dialog').open) throw Error('Plan did not save')
+                sort.value = i % 2 ? 'cost' : 'minutes'
+                measure('sort', () => sort.dispatchEvent(new Event('change')))
+                if (document.querySelector('article h3').textContent !== (i % 2 ? 'Room 0' : 'Room 500'))
+                    throw Error('Incorrect sort order')
+            }
+            delete document.createElement
+            return samples
+        }""")
+        for action, samples in metrics.items():
+            median = sorted(samples[1:])[2]
+            print(f'{width}px {action} median {median:.1f} ms')
+
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.set_viewport_size({'width':360, 'height':740})
     page.reload()
     assert page.locator('article').count() == 25
     assert page.locator('details p').count() == 0
     page.locator('article summary').first.click()
     page.wait_for_selector('article details p')
+    page.locator('article summary').first.click()
+    page.locator('article summary').first.click()
+    assert page.locator('article details p').count() == 1
     page.click('#next')
     assert page.locator('article h3').first.inner_text() == 'Room 25'
+    page.locator('article button').first.press('Enter')
+    page.fill('[name=rent]', '10000')
+    page.get_by_text('Save changes').press('Enter')
+    assert page.inner_text('#range') == '501–501 of 501'
+    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == 'Edit for Room 25'
     page.select_option('#sort', 'minutes')
     assert page.locator('article h3').first.inner_text() == 'Room 500'
     page.check('#filter')
@@ -77,7 +130,8 @@ with sync_playwright() as api:
     page.close()
     print('Large shortlist passed')
     for width in (320, 390, 768, 1440):
-        page = browser.new_page(viewport={'width':width, 'height':700}, has_touch=True)
+        page = browser.new_page(viewport={'width':width, 'height':700}, has_touch=True,
+                                color_scheme='dark' if width in (320,768) else 'light')
         page.set_default_timeout(4000)
         page.goto('http://127.0.0.1:8000/')
         page.get_by_role('link', name='Open Waypoint').first.tap()
@@ -202,6 +256,10 @@ with sync_playwright() as api:
         check_theme('system', 'light')
         page.emulate_media(color_scheme='dark')
         check_theme('system', 'dark')
+        page.reload()
+        check_theme('system', 'dark')
+        page.emulate_media(color_scheme='light')
+        check_theme('system', 'light')
         page.close()
         print('Theme passed', width)
     browser.close()

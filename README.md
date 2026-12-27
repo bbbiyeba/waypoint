@@ -39,18 +39,18 @@ Choosing Parkside over Cedar saves 32 hours over 60 round trips. The displayed e
 The live demo is public. Cloning requires access to this private GitHub repository. With Git and Python 3 installed, run these commands in a terminal with GitHub credentials configured.
 
 ```sh
-git clone --branch review/design-import https://github.com/bbbiyeba/waypoint.git
+git clone https://github.com/bbbiyeba/waypoint.git
 cd waypoint
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-If you use GitHub in a browser, select `review/design-import`, choose **Code → Download ZIP**, extract it and run the same server command inside the extracted folder.
+If you use GitHub in a browser, select `main`, choose **Code → Download ZIP**, extract it and run the same server command inside the extracted folder.
 
 Open [the landing page](http://127.0.0.1:8000/) and select **Open Waypoint**, or go [straight to the planner](http://127.0.0.1:8000/app.html). Use the server so the browser can load native JavaScript modules.
 
 ## Run the tests
 
-Leave the server running. In a second terminal at the repository root, use Node.js 24 for the **21 unit tests** covering projections, parsing and saved data.
+Leave the server running. In a second terminal at the repository root, use Node.js 24 for the unit tests covering projections, parsing and saved data.
 
 ```sh
 node --test
