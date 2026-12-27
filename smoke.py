@@ -129,6 +129,35 @@ with sync_playwright() as api:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.close()
     print('Large shortlist passed')
+    page = browser.new_page()
+    page.set_default_timeout(5000)
+    page.goto('http://127.0.0.1:8000/app.html')
+    page.click('#configure')
+    page.fill('[name=rate]', '37')
+    page.click('text=Save changes')
+    original = page.evaluate("localStorage.getItem('waypoint-v1')")
+    with page.expect_download() as download:
+        page.click('#exportData')
+    backup = download.value.path()
+    messages = []
+    def handle_dialog(dialog):
+        messages.append(dialog.message)
+        dialog.accept()
+    page.on('dialog', handle_dialog)
+    page.locator('#backup').set_input_files({'name':'bad.json', 'mimeType':'application/json', 'buffer':b'{}'})
+    page.wait_for_function("document.querySelector('#backup').value === ''")
+    page.click('#configure')
+    assert messages and 'Invalid' in messages[-1]
+    assert page.evaluate("localStorage.getItem('waypoint-v1')") == original
+    page.fill('[name=rate]', '41')
+    page.click('text=Save changes')
+    page.locator('#backup').set_input_files(str(backup))
+    page.wait_for_function("saved => localStorage.getItem('waypoint-v1') === saved", arg=original)
+    page.reload()
+    page.click('#configure')
+    assert page.input_value('[name=rate]') == '37'
+    page.close()
+    print('Backup rejection and recovery passed')
     for width in (320, 390, 768, 1440):
         page = browser.new_page(viewport={'width':width, 'height':700}, has_touch=True,
                                 color_scheme='dark' if width in (320,768) else 'light')
