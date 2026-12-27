@@ -124,6 +124,35 @@
     <a class="cta" href="app.html">Open Waypoint</a>
   </section>
 </main>
-<footer class="bottom"><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="#intro">Back to top ↑</a></footer>
+<footer class="bottom"><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="#intro">Back to top ↑</a>
+<div class="credits">
+  <span>Built by Bryce Biyeba <a href="https://github.com/bbbiyeba">@bbbiyeba</a></span>
+  <a href="LICENSE" id="license" aria-expanded="false" aria-controls="licenseText">MIT License</a>
+  <pre id="licenseText" hidden></pre>
+</div>
+</footer>
+<script>
+  // Some static hosts serve extensionless files as downloads.
+  const licenseLink = document.querySelector('#license')
+  const licenseText = document.querySelector('#licenseText')
+  licenseLink.addEventListener('click', async event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (!licenseText.textContent) {
+      try {
+        const response = await fetch(licenseLink.href)
+        const text = await response.text()
+        if (!response.ok || !text.startsWith('MIT License')) throw Error()
+        licenseText.textContent = text
+      } catch {
+        location.assign(licenseLink.href)
+        return
+      }
+    }
+    licenseText.hidden = !licenseText.hidden
+    licenseLink.setAttribute('aria-expanded', String(!licenseText.hidden))
+    if (!licenseText.hidden) licenseLink.scrollIntoView({block:'start'})
+  })
+</script>
 </body>
 </html>
