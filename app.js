@@ -1,6 +1,6 @@
 import {demo, planFields, homeFields} from './state.js'
 import {render as draw} from './render.js'
-import {load, persist, decode} from './storage.js'
+import {load, persist, readBackup, maxBackupBytes} from './storage.js'
 import {listingURL, fromLink, fromDescription} from './import.js'
 
 const $ = selector => document.querySelector(selector)
@@ -166,7 +166,11 @@ $('#extract').onclick=()=>{
 
 $('#exportData').onclick = () => {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+  const backup = new Blob([JSON.stringify(state)],{type:'application/json'})
+  if (backup.size > maxBackupBytes) {
+    alert('This export exceeds the 10 MiB restore limit. Keep the file and split the listings before restoring.')
+  }
+  link.href = URL.createObjectURL(backup)
   link.download = 'waypoint.json'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
@@ -178,9 +182,11 @@ $('#backup').onchange = async event => {
   if (!file) return
   let next
   try {
-    next = decode(await file.text())
-  } catch {
-    alert('Invalid or unsupported Waypoint backup. Nothing changed.')
+    next = await readBackup(file)
+  } catch (error) {
+    alert(error instanceof RangeError
+      ? 'Backup exceeds the 10 MiB limit. Nothing changed.'
+      : 'Invalid or unsupported Waypoint backup. Nothing changed.')
     return
   }
   if (!confirm('Replace this plan and shortlist with the backup?')) return

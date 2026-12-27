@@ -16,7 +16,7 @@ Monthly rent tells you little about what’s left after taxes, fees and travel. 
 - Set internship dates, hourly pay, weekly hours, take-home percentage, starting cash, living costs and stipend timing.
 - Add a listing manually or review suggestions from a link or pasted description.
 - Filter for a private bath, sort by cost, commute or move-in balance, and expand a listing’s cost breakdown.
-- Compare estimated travel hours and savings. Export or restore the plan and shortlist as JSON.
+- Compare estimated travel hours and savings. Export or restore the plan and shortlist as JSON. Restore accepts files up to 10 MiB.
 
 ## One internship, three rentals
 

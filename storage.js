@@ -5,10 +5,20 @@ import {planFields,homeFields} from './state.js'
 const storageKey = 'waypoint-v1'
 let writable = true
 
+export const maxBackupBytes = 10 * 1024 * 1024
+
+export async function readBackup(file) {
+  if (file.size > maxBackupBytes) throw new RangeError('Backup exceeds 10 MiB')
+  return decode(await file.text())
+}
+
 function decode(raw) {
-  const data = JSON.parse(raw)
+  return normalize(JSON.parse(raw))
+}
+
+function normalize(data) {
   if (data?.version === 1) return validate(data)
-  if (!data || 'version' in data) throw Error('Unsupported backup version')
+  if (!data || typeof data !== 'object' || 'version' in data) throw Error('Unsupported backup version')
   return validate({...data,version:1})
 }
 
@@ -48,8 +58,9 @@ function load(fallback, reportStatus) {
   try {
     const raw = localStorage.getItem(storageKey)
     if (raw === null) return fallback
-    const data = decode(raw)
-    if (!Object.hasOwn(JSON.parse(raw),'version')) persist(data, reportStatus)
+    const parsed = JSON.parse(raw)
+    const data = normalize(parsed)
+    if (!Object.hasOwn(parsed,'version')) persist(data, reportStatus)
     return data
   } catch {
     writable = false
