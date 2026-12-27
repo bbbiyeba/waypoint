@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Waypoint · Housing and budgeting for interns</title>
   <meta name="description" content="Compare housing, commute times and projected savings for your internship.">
-  <link rel="stylesheet" href="style.css">
+  <script>
+  // Apply the saved choice before the first paint.
+  try {
+    const saved = localStorage.getItem('waypoint-theme')
+    if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved
+  } catch { /* System colors remain available without storage. */ }
+</script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body class="home">
 <a class="skip" href="#intro">Skip to content</a>
@@ -13,6 +20,11 @@
   <a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a>
   <nav aria-label="Main"><a href="#guide">How it works</a><a href="#example">Example</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
   <a class="cta" href="app.html">Open Waypoint</a>
+  <select id="theme" aria-label="Theme" title="Theme">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
 </header>
 <main>
   <section id="intro" class="hero">
@@ -124,6 +136,68 @@
     <a class="cta" href="app.html">Open Waypoint</a>
   </section>
 </main>
-<footer class="bottom"><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="#intro">Back to top ↑</a></footer>
+<footer class="bottom"><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="#intro">Back to top ↑</a>
+<div class="credits">
+  <span>Built by Bryce Biyeba <a href="https://github.com/bbbiyeba">@bbbiyeba</a></span>
+  <a href="LICENSE" id="license" aria-expanded="false" aria-controls="licenseText">MIT License</a>
+  <pre id="licenseText" hidden></pre>
+</div>
+</footer>
+<script>
+  // Some static hosts serve extensionless files as downloads.
+  const licenseLink = document.querySelector('#license')
+  const licenseText = document.querySelector('#licenseText')
+  licenseLink.addEventListener('click', async event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (!licenseText.textContent) {
+      try {
+        const response = await fetch(licenseLink.href)
+        const text = await response.text()
+        if (!response.ok || !text.startsWith('MIT License')) throw Error()
+        licenseText.textContent = text
+      } catch {
+        location.assign(licenseLink.href)
+        return
+      }
+    }
+    licenseText.hidden = !licenseText.hidden
+    licenseLink.setAttribute('aria-expanded', String(!licenseText.hidden))
+    if (!licenseText.hidden) licenseLink.scrollIntoView({block:'start'})
+  })
+</script>
+<script>
+  const theme = document.querySelector('#theme')
+  const root = document.documentElement
+  function applyTheme(choice) {
+    theme.value = choice
+    if (choice === 'system') delete root.dataset.theme
+    else root.dataset.theme = choice
+    for (const source of document.querySelectorAll('picture source[srcset$="-dark.png"]')) {
+      const compact = source.srcset.startsWith('compact-')
+      const width = compact ? '(max-width: 680px)' : 'all'
+      if (choice === 'system') source.media = width + ' and (prefers-color-scheme: dark)'
+      else source.media = choice === 'dark' ? width : 'not all'
+    }
+  }
+  function syncTheme() {
+    try {
+      const saved = localStorage.getItem('waypoint-theme')
+      applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system')
+    } catch { applyTheme(root.dataset.theme || 'system') }
+  }
+  theme.addEventListener('change', () => {
+    applyTheme(theme.value)
+    try {
+      if (theme.value === 'system') localStorage.removeItem('waypoint-theme')
+      else localStorage.setItem('waypoint-theme',theme.value)
+    } catch { /* Keep the selection for this page. */ }
+  })
+  window.addEventListener('pageshow', syncTheme)
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === 'waypoint-theme') syncTheme()
+  })
+  applyTheme(root.dataset.theme || 'system')
+</script>
 </body>
 </html>

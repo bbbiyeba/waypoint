@@ -35,3 +35,8 @@ function estimate(plan, home) {
   return {housing, travel, living, cost, savings, due, move, closing}
 }
 export { term, estimate }
+
+// Typical round trips. Walking is included in one-way minutes.
+export function commuteHours(weekdays, minutes) {
+  return minutes == null ? null : weekdays * 2 * minutes / 60
+}
