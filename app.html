@@ -4,10 +4,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waypoint · Intern relocation planner</title>
 <script type="module" blocking="render" src="app.js"></script>
+<script>
+  // Apply the saved choice before the first paint.
+  try {
+    const saved = localStorage.getItem('waypoint-theme')
+    if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved
+  } catch { /* System colors remain available without storage. */ }
+</script>
 <link rel="stylesheet" href="style.css">
 <body class="dashboard">
 <a class="skip" href="#plan">Skip to planner</a>
-<header><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="index.html#guide">How it works</a></header>
+<header><a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a><a href="index.html#guide">How it works</a>  <select id="theme" aria-label="Theme" title="Theme">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</header>
 <main id="plan">
 <section class="overview"><div class="row"><div><small>Internship plan</small><h1 id="headline"></h1></div><button id="configure">Edit plan</button></div>
 <div id="income"></div></section>
@@ -69,4 +81,37 @@
 <p id="hint">Review unverified suggestions. Blank fields are unknown. Use zero only for confirmed zero costs. Incomplete listings stay outside projections.</p>
 <div id="fields"></div>
 <div class="row form-actions"><button type="button" id="cancel">Cancel</button><button>Save changes</button></div></form></dialog>
+<script>
+  const theme = document.querySelector('#theme')
+  const root = document.documentElement
+  function applyTheme(choice) {
+    theme.value = choice
+    if (choice === 'system') delete root.dataset.theme
+    else root.dataset.theme = choice
+    for (const source of document.querySelectorAll('picture source[srcset$="-dark.png"]')) {
+      const compact = source.srcset.startsWith('compact-')
+      const width = compact ? '(max-width: 680px)' : 'all'
+      if (choice === 'system') source.media = width + ' and (prefers-color-scheme: dark)'
+      else source.media = choice === 'dark' ? width : 'not all'
+    }
+  }
+  function syncTheme() {
+    try {
+      const saved = localStorage.getItem('waypoint-theme')
+      applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system')
+    } catch { applyTheme(root.dataset.theme || 'system') }
+  }
+  theme.addEventListener('change', () => {
+    applyTheme(theme.value)
+    try {
+      if (theme.value === 'system') localStorage.removeItem('waypoint-theme')
+      else localStorage.setItem('waypoint-theme',theme.value)
+    } catch { /* Keep the selection for this page. */ }
+  })
+  window.addEventListener('pageshow', syncTheme)
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === 'waypoint-theme') syncTheme()
+  })
+  applyTheme(root.dataset.theme || 'system')
+</script>
 </body></html>

@@ -110,3 +110,44 @@ with sync_playwright() as api:
         page.close()
         print('Footer passed', width, scheme)
     browser.close()
+
+with sync_playwright() as api:
+    browser = api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    for width in (360, 390, 768, 1440):
+        page = browser.new_page(color_scheme='dark', viewport={'width': width, 'height': 850})
+        page.set_default_timeout(5000)
+        page.goto('http://127.0.0.1:8000/')
+        theme = page.get_by_role('combobox', name='Theme')
+
+        def check_theme(choice, expected):
+            assert theme.input_value() == choice
+            color = 'rgb(17, 17, 17)' if expected == 'dark' else 'rgb(250, 250, 250)'
+            page.wait_for_function('c => getComputedStyle(document.body).backgroundColor === c', arg=color)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if page.locator('picture').count():
+                page.wait_for_function('suffix => document.querySelector("picture img").currentSrc.endsWith(suffix)',
+                                       arg='-' + expected + '.png')
+
+        check_theme('system', 'dark')
+        theme.focus()
+        theme.press('ArrowDown')
+        assert theme.evaluate('el => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"')
+        check_theme('light', 'light')
+        page.reload()
+        check_theme('light', 'light')
+        page.get_by_role('link', name='Open Waypoint').first.click()
+        page.wait_for_selector('article')
+        check_theme('light', 'light')
+        page.emulate_media(color_scheme='light')
+        theme.select_option('dark')
+        page.reload()
+        check_theme('dark', 'dark')
+        page.locator('header .brand').click()
+        check_theme('dark', 'dark')
+        theme.select_option('system')
+        check_theme('system', 'light')
+        page.emulate_media(color_scheme='dark')
+        check_theme('system', 'dark')
+        page.close()
+        print('Theme passed', width)
+    browser.close()
