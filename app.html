@@ -75,6 +75,10 @@
 <label for="pasteLink">Listing URL</label>
 <div class="row"><input id="pasteLink" type="url" placeholder="https://…" autocomplete="off"><button id="lookup" type="button">Read link</button></div>
 <p>Only NYC Housing Connect lottery IDs go to <a href="https://data.cityofnewyork.us/d/vy5i-a666" target="_blank" rel="noreferrer">NYC Open Data</a>. Other links stay local. Use a public link without access tokens.</p>
+<label for="screenshot">Read a listing screenshot</label>
+<p id="scanHelp">English · PNG, JPEG or WebP up to 10 MiB and 24 MP. Text recognition runs here. The image is never uploaded or saved. Check every suggestion.</p>
+<input type="file" id="screenshot" accept="image/png,image/jpeg,image/webp" aria-describedby="scanHelp">
+<button type="button" hidden id="stopReading">Stop reading</button>
 <label for="description">Listing description</label>
 <textarea id="description" maxlength="12000" rows="4" placeholder="Paste details here for Airbnb, Furnished Finder or any listing. Include the monthly price and availability."></textarea>
 <button type="button" id="extract">Extract text locally</button>

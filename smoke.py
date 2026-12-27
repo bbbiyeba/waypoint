@@ -214,6 +214,50 @@ with sync_playwright() as api:
         page.keyboard.press('Escape')
         page.close()
         print('Local photos passed',width)
+    # Generate a synthetic screenshot without a fixture download or personal data.
+    sample = browser.new_page(viewport={'width':850,'height':380})
+    sample.set_content('<body style="font:42px/1.45 Arial;padding:24px">Maple Court<br>$1450/month<br>2 bedrooms<br>Private bathroom<br>Deposit: $500</body>')
+    capture = {'name':'listing.png','mimeType':'image/png','buffer':sample.screenshot()}
+    sample.close()
+    for width,scheme in ((360,'dark'),(1280,'light')):
+        page = browser.new_page(viewport={'width':width,'height':760},color_scheme=scheme)
+        page.set_default_timeout(6000)
+        requests = []
+        page.context.on('request',lambda r: requests.append((r.method,r.url)))
+        page.goto('http://127.0.0.1:8000/app.html')
+        page.click('#add')
+        assert not any('worker.min.js' in url or 'traineddata' in url for _,url in requests)
+        scan = page.locator('#screenshot')
+        scan.set_input_files({'name':'bad.jpg','mimeType':'image/jpeg','buffer':b'broken'})
+        page.wait_for_selector('#notice:text("Could not read screenshot")')
+        scan.set_input_files(capture)
+        page.locator('#stopReading').press('Enter')
+        assert 'cancelled' in page.inner_text('#notice')
+        scan.set_input_files(capture)
+        page.wait_for_selector('#notice:text("Unverified")',timeout=49000)
+        assert page.input_value('[name=rent]') == '1450'
+        assert page.input_value('[name=minutes]') == ''
+        assert page.evaluate('document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth')
+        assert page.locator('article').count() == 3
+        assert all(method == 'GET' and url.startswith('http://127.0.0.1:8000/') for method,url in requests), requests
+        assert any(url.endswith('eng.traineddata') for _,url in requests)
+        page.fill('[name=rent]', '1475')
+        page.fill('#description','Maple Court\n$1450/month\nDeposit: $550')
+        page.click('#extract')
+        assert page.input_value('[name=rent]') == '1475'
+        assert page.input_value('[name=deposit]') == '550'
+        page.get_by_text('Save changes').click()
+        page.reload()
+        assert '1,475' in page.locator('article').last.inner_text()
+        assert page.input_value('#description') == ''
+        page.route('**/worker.min.js',lambda route:route.abort())
+        page.click('#add')
+        scan.set_input_files(capture)
+        page.wait_for_selector('#notice:text("Could not read screenshot")')
+        page.click('#manual')
+        assert page.locator('[name=name]').is_editable()
+        page.close()
+        print('Local screenshot recognition passed',width)
     browser.close()
 
 with sync_playwright() as api:
