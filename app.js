@@ -6,12 +6,17 @@ import {listingURL, fromLink, fromDescription} from './import.js'
 const $ = selector => document.querySelector(selector)
 const reportStatus = message => { $('#status').textContent = message }
 let state = load(demo, reportStatus)
-const render = () => draw(state, edit, remove)
+const render = index => draw(state, edit, remove, index)
 
 function remove(index) {
   if (!confirm('Remove this listing?')) return
+  const actions = () => [...document.querySelectorAll('article .actions button:first-child')]
+  const position = actions().findIndex(button => Number(button.closest('article').dataset.index) === index)
   state.homes.splice(index,1)
   save()
+  const remaining = actions()
+  const destination = remaining[position] || remaining.at(-1) || $('#add')
+  destination.focus()
 }
 
 function edit(index) {
@@ -75,21 +80,27 @@ function edit(index) {
     if (planning) state.plan = values
     else state.homes[index] = values
     $('dialog').close()
-    save()
+    save(index)
+    if (!planning) {
+      const action = document.querySelector(`article[data-index="${index}"] button`)
+      const destination = action || $('#filter')
+      destination.focus()
+      destination.scrollIntoView({block:'nearest'})
+    }
   }
   $('dialog').showModal()
   $('dialog').scrollTop = 0
 }
 
-function save() {
+function save(index) {
   persist(state, reportStatus)
-  render()
+  render(index)
 }
 
 $('#configure').onclick = ()=>edit()
 $('#cancel').onclick = ()=>$('dialog').close()
 $('#add').onclick = ()=>edit(state.homes.length)
-$('#sort').onchange = $('#filter').onchange = render
+$('#sort').onchange = $('#filter').onchange = () => render()
 render()
 
 let lookupVersion = 0

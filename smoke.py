@@ -76,6 +76,27 @@ with sync_playwright() as api:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.close()
     print('Large shortlist passed')
+    for width in (320, 390, 768, 1440):
+        page = browser.new_page(viewport={'width':width, 'height':700}, has_touch=True)
+        page.set_default_timeout(4000)
+        page.goto('http://127.0.0.1:8000/')
+        page.get_by_role('link', name='Open Waypoint').first.tap()
+        edit = page.locator('article .actions button').first
+        bounds = edit.bounding_box()
+        assert min(bounds['width'], bounds['height']) >= 44
+        edit.press('Enter')
+        page.keyboard.press('Escape')
+        assert edit.evaluate('el => el === document.activeElement')
+        edit.tap()
+        assert page.evaluate('document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth')
+        if width <= 680:
+            assert page.locator('.form-actions').evaluate('el => el.getBoundingClientRect().bottom <= innerHeight')
+        page.fill('[name=rent]', '2200')
+        page.get_by_text('Save changes').press('Enter')
+        assert page.evaluate("document.activeElement.getAttribute('aria-label')") == 'Edit for Cedar House'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.close()
+        print('Touch and focus passed', width)
     browser.close()
 
 with sync_playwright() as api:

@@ -29,7 +29,7 @@ function income(plan, {net, gross, weekdays}) {
   }))
 }
 
-export function render({plan, homes}, edit, remove) {
+export function render({plan, homes}, edit, remove, revealIndex) {
   const totals = term(plan)
   const {net} = totals
   if (plan !== lastPlan) {
@@ -51,6 +51,8 @@ export function render({plan, homes}, edit, remove) {
     .filter(h=>!privateOnly || h.bath === 'Private')
     .sort((a,b)=>a[sort]==null ? Number(b[sort]!=null) : b[sort]==null ? -1 : (a[sort]-b[sort]) * (sort === 'move' ? -1 : 1))
   const list = $('#cards')
+  const target = revealIndex == null ? -1 : matches.findIndex(row => row.index === revealIndex)
+  if (target >= 0) page = Math.floor(target / pageSize)
   const count = matches.length
   page = Math.min(page, Math.max(0, Math.ceil(count / pageSize) - 1))
   const start = page * pageSize
@@ -145,5 +147,6 @@ function buildCard(h, totals, plan, edit, remove) {
   card.querySelectorAll('button, summary').forEach(control => {
     control.setAttribute('aria-label', control.textContent + ' for ' + h.name)
   })
+  card.dataset.index = h.index
   return card
 }
