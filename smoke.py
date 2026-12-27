@@ -86,3 +86,27 @@ with sync_playwright() as api:
             print(theme,width,'import passed')
             page.close()
     browser.close()
+
+with sync_playwright() as api:
+    browser = api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    for width, scheme in [(360, 'light'), (1440, 'dark')]:
+        page = browser.new_page(color_scheme=scheme, viewport={'width': width, 'height': 850})
+        page.goto('http://127.0.0.1:8000/')
+        for path in ('index.html', 'app.html'):
+            if path == 'app.html':
+                page.get_by_role('link', name='Open Waypoint').first.click()
+                page.wait_for_selector('article')
+            assert 'Built by Bryce Biyeba' in page.inner_text('footer')
+            assert page.get_by_role('link', name='@bbbiyeba').get_attribute('href') == 'https://github.com/bbbiyeba'
+            license_link = page.get_by_role('link', name='MIT License')
+            assert license_link.get_attribute('href') == 'LICENSE'
+            license_link.press('Enter')
+            page.wait_for_selector('#licenseText', timeout=4000)
+            with open('LICENSE', encoding='utf8') as license_file:
+                assert page.text_content('#licenseText') == license_file.read()
+            assert page.evaluate('document.body.scrollWidth <= innerWidth')
+            license_link.press('Enter')
+            assert page.is_hidden('#licenseText')
+        page.close()
+        print('Footer passed', width, scheme)
+    browser.close()
