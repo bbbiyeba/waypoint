@@ -351,3 +351,9 @@ article summary,.toolbar label {min-height:44px}
   }
   .form-actions button {padding-inline:10px}
 }
+
+#photos {margin-bottom:var(--lg);border-bottom:var(--rule)}
+#photos p {font-size:var(--small);color:var(--muted);margin-block:10px}
+#photos input {max-width:100%;display:block}
+#photos ol {list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:var(--md)}
+#photos img {display:block;width:100%;max-height:300px;object-fit:contain;margin-bottom:6px}

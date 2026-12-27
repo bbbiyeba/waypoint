@@ -69,3 +69,11 @@ test('a quota failure reports an unsaved edit and permits retry', async t => {
   for (let i=0;i<2;i++) persist(demo,msg=>messages.push(msg))
   assert.deepEqual(messages,['Changes could not be saved','Saved in this browser'])
 })
+
+test('restoring a plan cannot attach an existing local album', () => {
+  const copy = structuredClone(demo)
+  copy.homes[0].album = 'a'.repeat(36)
+  assert.deepEqual(decode(JSON.stringify(copy)),demo)
+  copy.homes[0].album = {}
+  assert.throws(()=>decode(JSON.stringify(copy)))
+})

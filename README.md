@@ -96,6 +96,10 @@ See [DESIGN.md](DESIGN.md) for the visual system and [AUDIT.md](AUDIT.md) for me
 
 **Listing sources.** For supported NYC Housing Connect links, only the numeric lottery ID goes to [NYC Open Data](https://data.cityofnewyork.us/d/vy5i-a666). A lottery deadline does not establish lease availability. Other URLs are parsed locally. Waypoint does not scrape Airbnb or Furnished Finder. Paste a description and choose **Extract text locally**, or enter details manually. Verify suggestions before saving.
 
+## Local photos
+
+Save a listing and choose Edit to add or delete up to four photos. Re-encoded JPEGs stay in IndexedDB on this browser profile. Photo changes take effect immediately. JSON backups exclude images. Removing a listing, replacing the plan or clearing site data removes its photos. Anyone using the same browser profile can view them.
+
 ## Limits
 
 - Each weekday counts as a workday and a round trip. The model does not adjust for holidays, remote days or overtime premiums. Take-home pay is your estimate.
