@@ -1,6 +1,6 @@
 # Waypoint
 
-A local internship relocation planner. Compare the cash needed to move into a rental with the savings you expect to keep after your internship.
+A local relocation planner. Compare the cash needed to move into a rental with the savings you expect to keep after your internship.
 
 ## Run
 
