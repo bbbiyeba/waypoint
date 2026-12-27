@@ -331,3 +331,9 @@ header .brand {margin-right:auto}
   .home header .cta {padding:7px;font-size:var(--caption)}
   .home header .cta::after {display:none}
 }
+
+#pages {display:flex;margin-top:var(--md);gap:8px}
+#pages button:disabled {cursor:default;opacity:.6}
+@media (max-width:420px) {
+  #range {order:-1;width:100%;text-align:center}
+}
