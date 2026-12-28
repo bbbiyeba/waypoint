@@ -358,3 +358,28 @@ article summary,.toolbar label {min-height:44px}
 #photos ol {list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:var(--md)}
 #photos img {display:block;width:100%;max-height:300px;object-fit:contain;margin-bottom:6px}
 #screenshot {display:block;width:100%;max-width:100%;margin-bottom:var(--md)}
+
+/* Per-listing cash flow */
+.actions .timeline {color:var(--accent)}
+.cash {width:min(740px,95vw);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cash h2 {margin-bottom:0}
+.cash h3 {margin-top:var(--lg)}
+.cash p {font-size:var(--small);margin:8px 0}
+.cash summary {font-weight:600;color:var(--accent)}
+.cash details {border-bottom:var(--rule)}
+.cash #warning {background:var(--matte);padding:8px 16px;margin:16px 0;border-left:3px solid var(--accent)}
+.cash #warning p:last-child {font-weight:650}
+.cash form {padding-bottom:var(--md)}
+.cash #apply {background:var(--accent);color:var(--on-accent)}
+.cash #apply:disabled {background:var(--matte);color:var(--muted);cursor:default}
+.cash #entries>div,.cash #ledger>div {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;padding-block:10px;border-top:var(--rule)}
+.cash #ledger>div {grid-template-columns:1.3fr .7fr 1fr;font-size:var(--small)}
+.cash #ledger small {text-transform:none;letter-spacing:normal;display:block;color:var(--muted);font-size:var(--caption)}
+.cash #ledger span+span,.cash #ledger strong {text-align:right}
+.cash input,.cash select {width:100%;min-width:0;font-size:16px}
+@media(max-width:560px) {
+  .cash #entries>div {grid-template-columns:minmax(0,1fr) auto}
+  .cash #entries input:first-child {grid-column:1/-1}
+  .cash #ledger>div {grid-template-columns:1fr .8fr}
+  .cash #ledger strong {grid-column:1/-1}
+}

@@ -1,3 +1,4 @@
+import {openTimeline} from './cash-view.js'
 import {showPhotos,forgetPhotos} from './photos.js'
 import {demo, planFields, homeFields} from './state.js'
 import {render as draw} from './render.js'
@@ -8,6 +9,17 @@ const $ = selector => document.querySelector(selector)
 const reportStatus = message => { $('#status').textContent = message }
 let state = load(demo, reportStatus)
 const render = index => draw(state, edit, remove, index)
+
+$('#cards').addEventListener('click', event=>{
+  const button=event.target.closest('.timeline')
+  if (!button) return
+  const home=state.homes[Number(button.closest('article').dataset.index)]
+  openTimeline(state.plan,home,schedule=>{
+    if (Object.keys(schedule).length) home.schedule=schedule
+    else delete home.schedule
+    return persist(state,reportStatus)
+  })
+})
 
 function remove(index) {
   if (!confirm('Remove this listing?')) return
@@ -79,6 +91,7 @@ function edit(index) {
       }
       return
     }
+    if (!planning && data.schedule) values.schedule = data.schedule
     if (!planning && data.album) values.album = data.album
     if (planning) state.plan = values
     else state.homes[index] = values

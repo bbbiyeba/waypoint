@@ -102,6 +102,14 @@ Choose Add listing, then select a screenshot. Review the recognized English text
 
 The first scan loads a same-origin Tesseract.js 6.0.1 worker, the 6.1.2 LSTM core and English data from @tesseract.js-data/eng 1.0.0. See [OCR notices](OCR-NOTICES.txt). The adapter uses the pinned worker protocol directly so cancellation can terminate startup. Rerun smoke.py when upgrading those assets.
 
+## Cash flow
+
+Choose **Cash flow** on a listing to see the running balance. Choose **Edit payment dates and amounts**, select one payment type, adjust the dates or split the total across rows, then save that category. **Use estimates** immediately resets the selected category. Leave an unknown date blank. The editor is per listing. It saves in this browser and travels with JSON backups.
+
+Estimates assume move-in on the first internship day, rent and utilities every 30 days, deposit and fees once, pay every 14 days with the remainder on the final day, and daily living and weekday travel costs. Earlier stipends are estimated one day before move-in. A first-paycheck stipend follows the earliest paycheck. After-internship stipends stay outside the term unless explicitly dated. Same-day expenses clear first. A deposit remains held. The timeline rounds cumulative earnings and housing to cents. It leaves the original comparison card calculations unchanged.
+
+Schedules replace estimates for a category. If totals change later, review the flagged categories. Missing dates or costs and mismatched totals produce a partial projection. The end balance is unavailable until resolved. The timeline supports stays up to 1,096 days and 120 payments per category.
+
 ## Local photos
 
 Save a listing and choose Edit to add or delete up to four photos. Re-encoded JPEGs stay in IndexedDB on this browser profile. Photo changes take effect immediately. JSON backups exclude images. Removing a listing, replacing the plan or clearing site data removes its photos. Anyone using the same browser profile can view them.
@@ -111,11 +119,11 @@ Save a listing and choose Edit to add or delete up to four photos. Re-encoded JP
 - Each weekday counts as a workday and a round trip. The model does not adjust for holidays, remote days or overtime premiums. Take-home pay is your estimate.
 - Commute times are manual. Total hours include walking and exclude possible delays. There is no live route lookup.
 - A missing rent, recurring cost, fee, deposit or fare leaves financial projections blank. Enter zero only for confirmed zero costs.
-- Move-in and end balances can miss a cash shortage between paydays.
+- The timeline models estimated cash movements. It does not verify bank transactions or predict the order of same-day transfers.
 
 ## Roadmap
 
-Ideas for future work include separate lease dates, a paycheck calendar and optional transit timetable imports. None are implemented.
+Ideas for future work include separate lease dates and optional transit timetable imports. None are implemented.
 
 ## License
 

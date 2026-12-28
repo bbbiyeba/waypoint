@@ -102,7 +102,7 @@ function buildCard(h, totals, plan, edit, remove) {
     <div class="value savings ${h.savings<0?'negative':''}"><span>Projected savings</span>${money(h.savings)}${h.savings<0?'<em>Loss</em>':''}
       <div class="track" aria-hidden="true"><i style="width:${Math.max(0,100*h.savings/(net+plan.stipend||1))}%"></i></div>
     </div>
-    <div class="actions"><button>Edit</button><button>Remove</button></div>
+    <div class="actions"><button>Edit</button><button class="timeline">Cash flow</button><button>Remove</button></div>
     <details><summary>Cost breakdown</summary>
     </details>`
   const breakdown = card.querySelector('details')
