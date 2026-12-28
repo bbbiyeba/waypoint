@@ -230,6 +230,9 @@ $('#backup').onchange = async event => {
 }
 
 // Screenshot text is a suggestion only. Keep the file out of storage and backups.
+import { compare } from './compare.js'
+compare(() => state)
+
 let recognition
 const screenshot = $('#screenshot')
 function stopReading() {

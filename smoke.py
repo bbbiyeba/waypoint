@@ -310,6 +310,23 @@ with sync_playwright() as api:
         assert page.locator('[name=name]').is_editable()
         page.close()
         print('Local screenshot recognition passed',width)
+    for width, scheme in [(360,'dark'), (1280,'light')]:
+        page = browser.new_page(viewport={'width':width,'height':800},color_scheme=scheme)
+        page.set_default_timeout(4000)
+        page.goto('http://127.0.0.1:8000/app.html')
+        page.click('#compare')
+        slots = page.locator('.slots select')
+        assert '$5,951' in page.inner_text('[role=table]')
+        slots.nth(2).select_option('2')
+        assert '$5,519' in page.inner_text('[role=table]')
+        slots.nth(1).select_option('0')
+        assert 'different' in page.inner_text('dialog[open] [role=status]')
+        slots.nth(1).select_option('1')
+        assert page.locator('[role=columnheader]').count() == 3
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)")
+        page.close()
+        print('compare passed', width)
+
     for width,scheme in ((320,'light'),(390,'dark'),(1440,'light')):
         page = browser.new_page(viewport={'width':width,'height':760},color_scheme=scheme,has_touch=True)
         page.set_default_timeout(4000)
