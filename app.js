@@ -46,6 +46,12 @@ function edit(index) {
   $('#proof').hidden = true
   lookupVersion++
   for (const [name,[label,type='number',max=9999999]] of Object.entries(fields)) {
+    if (name === 'rating') {
+      const heading = document.createElement('h3')
+      heading.style.gridColumn = '1 / -1'
+      heading.textContent = 'My rating · 1 (poor) to 5 (excellent)'
+      $('#fields').append(heading)
+    }
     const wrapper = document.createElement('label')
     wrapper.textContent = label
     const input = document.createElement(Array.isArray(type) ? 'select' : 'input')
