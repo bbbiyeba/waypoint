@@ -214,6 +214,26 @@ with sync_playwright() as api:
         page.keyboard.press('Escape')
         page.close()
         print('Local photos passed',width)
+    for width, scheme in [(360,'dark'), (1280,'light')]:
+        page = browser.new_page(viewport={'width':width,'height':800},color_scheme=scheme)
+        page.set_default_timeout(4000)
+        page.goto('http://127.0.0.1:8000/app.html')
+        page.click('article:first-child button:text("Edit")')
+        page.select_option('[name=rating]', '4')
+        page.fill('[name=review]', '<b>Quiet</b>')
+        page.click('text=Save changes')
+        page.reload()
+        assert '4/5 · <b>Quiet</b>' in page.inner_text('article:first-child')
+        page.click('article:first-child button:text("Edit")')
+        assert page.input_value('[name=rating]') == '4'
+        page.select_option('[name=rating]', 'Unrated')
+        page.fill('[name=review]', '')
+        page.click('text=Save changes')
+        assert 'My rating' not in page.inner_text('article:first-child')
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)")
+        page.close()
+        print('ratings passed', width)
+
     # Generate a synthetic screenshot without a fixture download or personal data.
     sample = browser.new_page(viewport={'width':850,'height':380})
     sample.set_content('<body style="font:42px/1.45 Arial;padding:24px">Maple Court<br>$1450/month<br>2 bedrooms<br>Private bathroom<br>Deposit: $500</body>')

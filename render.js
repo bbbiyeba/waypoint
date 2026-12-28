@@ -122,6 +122,14 @@ function buildCard(h, totals, plan, edit, remove) {
     info.textContent=extra.join(' · ')
     subtitle.after(info)
   }
+  if ((h.rating && h.rating !== 'Unrated') || h.review) {
+    const rating = document.createElement('span')
+    const score = document.createElement('strong')
+    score.textContent = h.rating && h.rating !== 'Unrated' ? 'My rating '+h.rating+'/5' : 'My notes'
+    rating.append(score, h.review ? ' · '+h.review : '')
+    rating.style.overflowWrap = 'anywhere'
+    subtitle.parentElement.append(rating)
+  }
   const route=card.querySelector('p')
   const mode=route.querySelector('b')
   mode.textContent=h.mode || 'Mode unknown'

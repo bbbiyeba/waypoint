@@ -24,7 +24,9 @@ const homeFields = {
   minutes:['One way (min)'], delay:['Possible delay (min)'], walk:['Walk included (min)'],
   transfers:['Transfers'], fare:['Round trip ($)'],
   beds:['Bedrooms','number',100], baths:['Bathrooms','number',100],
-  amenities:['Amenities','text'], availability:['Availability (as listed)','text']
+  amenities:['Amenities','text'], availability:['Availability (as listed)','text'],
+  rating:['My rating',['Unrated','1','2','3','4','5']],
+  review:['Personal notes','text'],
 }
 
 
