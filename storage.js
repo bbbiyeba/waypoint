@@ -1,3 +1,4 @@
+import {validateSchedule} from './timeline.js'
 import {term} from './model.js'
 import {listingURL} from './import.js'
 import {planFields,homeFields} from './state.js'
@@ -51,7 +52,8 @@ function validate(data) {
   check(data.plan, planFields, true)
   term(data.plan)
   for (const home of data.homes) {
-    const {album,...fields} = home
+    const {album,schedule,...fields} = home
+    if (schedule!==undefined) validateSchedule(schedule)
     if (album !== undefined && (typeof album !== 'string' || !/^[a-f0-9-]{36}$/.test(album))) fail()
     check(fields, homeFields, false)
     if (home.minutes != null && home.walk > home.minutes) fail()
