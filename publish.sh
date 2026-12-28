@@ -6,3 +6,4 @@ cp index.html app.html style.css LICENSE app.js model.js import.js render.js sta
   importer-dark.png importer-light.png overview-dark.png overview-light.png \
   plan-dark.png plan-light.png shortlist-dark.png shortlist-light.png public-site/
 cp ocr.js worker.min.js tesseract-core-lstm.wasm.js eng.traineddata OCR-NOTICES.txt public-site/
+cp compare.js public-site/
