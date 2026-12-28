@@ -126,6 +126,9 @@ $('#add').onclick = ()=>edit(state.homes.length)
 $('#sort').onchange = $('#filter').onchange = () => render()
 render()
 
+import { scenario } from './scenario.js'
+scenario(() => state)
+
 let lookupVersion = 0
 const field = name => $('form').elements.namedItem(name)
 function suggestFields(fields,note) {
