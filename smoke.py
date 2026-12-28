@@ -43,6 +43,21 @@ with sync_playwright() as api:
         assert not errors, errors
         print(width, 'passed')
         page.close()
+    for width, scheme in [(360,'dark'), (1280,'light')]:
+        page = browser.new_page(viewport={'width':width,'height':800},color_scheme=scheme)
+        page.set_default_timeout(4000)
+        page.goto('http://127.0.0.1:8000/app.html')
+        page.click('#matches')
+        page.fill('[name=value]', '20')
+        assert 'Parkside' in page.locator('dialog[open] li').first.inner_text()
+        page.fill('dialog[open] [name=rent]', '0')
+        assert 'No matches' in page.inner_text('dialog[open] [role=status]')
+        page.click('dialog[open] button:text("Reset")')
+        assert 'Cedar' in page.locator('dialog[open] li').first.inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)")
+        page.close()
+        print('matches passed', width)
+
     page = browser.new_page(viewport={'width': 360, 'height': 740})
     page.set_default_timeout(4000)
     page.goto('http://127.0.0.1:8000/app.html')

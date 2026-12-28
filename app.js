@@ -21,6 +21,9 @@ $('#cards').addEventListener('click', event=>{
   })
 })
 
+import { matches } from './matches.js'
+matches(() => state)
+
 function remove(index) {
   if (!confirm('Remove this listing?')) return
   const actions = () => [...document.querySelectorAll('article .actions button:first-child')]
