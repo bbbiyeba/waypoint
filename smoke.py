@@ -158,6 +158,23 @@ with sync_playwright() as api:
     assert page.input_value('[name=rate]') == '37'
     page.close()
     print('Backup rejection and recovery passed')
+    for width, scheme in [(360,'dark'), (1280,'light')]:
+        page = browser.new_page(viewport={'width':width,'height':800},color_scheme=scheme)
+        page.set_default_timeout(4000)
+        page.goto('http://127.0.0.1:8000/app.html')
+        before = page.evaluate('localStorage.getItem("waypoint-v1")')
+        page.click('#scenario')
+        page.fill('dialog[open] [name=rent]', '800')
+        assert '+$410' in page.inner_text('dialog[open] [role=status]')
+        page.fill('dialog[open] [name=hours]', '169')
+        assert 'valid' in page.inner_text('dialog[open] [role=status]')
+        page.click('.restore')
+        assert page.input_value('dialog[open] [name=rent]') == '950'
+        assert before == page.evaluate('localStorage.getItem("waypoint-v1")')
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)")
+        page.close()
+        print('scenario passed', width)
+
     for width in (320, 390, 768, 1440):
         page = browser.new_page(viewport={'width':width, 'height':700}, has_touch=True,
                                 color_scheme='dark' if width in (320,768) else 'light')
