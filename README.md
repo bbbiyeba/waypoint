@@ -96,6 +96,12 @@ See [DESIGN.md](DESIGN.md) for the visual system and [AUDIT.md](AUDIT.md) for me
 
 **Listing sources.** For supported NYC Housing Connect links, only the numeric lottery ID goes to [NYC Open Data](https://data.cityofnewyork.us/d/vy5i-a666). A lottery deadline does not establish lease availability. Other URLs are parsed locally. Waypoint does not scrape Airbnb or Furnished Finder. Paste a description and choose **Extract text locally**, or enter details manually. Verify suggestions before saving.
 
+## Screenshot import
+
+Choose Add listing, then select a screenshot. Review the recognized English text, correct any errors and select Extract text locally to refresh suggestions. Only saved fields enter the plan. Clear, cropped text works best. Recognition can miss digits or misread labels. Manual entry remains available.
+
+The first scan loads a same-origin Tesseract.js 6.0.1 worker, the 6.1.2 LSTM core and English data from @tesseract.js-data/eng 1.0.0. See [OCR notices](OCR-NOTICES.txt). The adapter uses the pinned worker protocol directly so cancellation can terminate startup. Rerun smoke.py when upgrading those assets.
+
 ## Local photos
 
 Save a listing and choose Edit to add or delete up to four photos. Re-encoded JPEGs stay in IndexedDB on this browser profile. Photo changes take effect immediately. JSON backups exclude images. Removing a listing, replacing the plan or clearing site data removes its photos. Anyone using the same browser profile can view them.

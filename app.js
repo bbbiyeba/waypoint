@@ -122,6 +122,7 @@ function suggestFields(fields,note) {
   $('#notice').textContent=note+' '+(applied.length?'Review '+applied.join(', ')+'.':'No new fields filled.')
 }
 async function readLink() {
+  stopReading()
   const version=++lookupVersion
   const raw=$('#pasteLink').value.trim()
   $('#proof').hidden=true
@@ -141,6 +142,7 @@ async function readLink() {
 }
 $('#lookup').onclick=readLink
 $('#pasteLink').oninput=()=>{
+  stopReading()
   lookupVersion++
   $('#proof').hidden=true
   $('#notice').textContent=''
@@ -155,8 +157,10 @@ $('#pasteLink').oninput=()=>{
 }
 $('#pasteLink').onpaste=()=>setTimeout(readLink,0)
 $('#pasteLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();readLink()}}
-$('#manual').onclick=()=>{lookupVersion++;$('#pasteLink').value='';$('#pasteLink').setCustomValidity('');$('#importer').hidden=true;field('url').parentNode.hidden=false;field('name').focus()}
+$('#manual').onclick=()=>{stopReading();lookupVersion++;$('#pasteLink').value='';$('#pasteLink').setCustomValidity('');$('#importer').hidden=true;field('url').parentNode.hidden=false;field('name').focus()}
 $('#description').oninput=()=>{
+  lookupVersion++
+  if (recognition && document.activeElement === $('#description')) { stopReading(); $('#notice').textContent = '' }
   for (const el of $('#fields').querySelectorAll('[data-origin="description"]')) {
     if (el.dataset.suggestion===el.value) el.value=el.name==='bath'?'Unknown':''
     delete el.dataset.suggestion
@@ -164,6 +168,7 @@ $('#description').oninput=()=>{
   }
 }
 $('#extract').onclick=()=>{
+  stopReading()
   lookupVersion++
   suggestFields(fromDescription($('#description').value),'Local text suggestions only. Check against the original.')
 }
@@ -197,4 +202,55 @@ $('#backup').onchange = async event => {
   const previous = state.homes
   state = next
   if (save()) forgetPhotos(previous)
+}
+
+// Screenshot text is a suggestion only. Keep the file out of storage and backups.
+let recognition
+const screenshot = $('#screenshot')
+function stopReading() {
+  recognition?.abort()
+  recognition = null
+  const restoreFocus = document.activeElement === $('#stopReading')
+  screenshot.disabled = false
+  $('#stopReading').hidden = true
+  if (restoreFocus) screenshot.focus()
+}
+$('dialog').addEventListener('close',()=>{
+  stopReading()
+  $('#description').value = ''
+  lookupVersion++
+})
+$('#stopReading').onclick = ()=>{
+  stopReading()
+  $('#notice').textContent = 'Recognition cancelled. Paste text or enter details manually.'
+  screenshot.focus()
+}
+screenshot.onchange = async () => {
+  const [file] = screenshot.files
+  screenshot.value = ''
+  if (!file) return
+  if ($('#description').value.trim() && !confirm('Replace the description with recognized text?')) return
+  const version = ++lookupVersion
+  const controller = recognition = new AbortController()
+  screenshot.disabled = true
+  $('#stopReading').hidden = false
+  $('#notice').textContent = 'Reading screenshot on this device…'
+  $('#stopReading').focus()
+  try {
+    const {recognize} = await import('./ocr.js')
+    const text = await recognize(file,controller.signal)
+    if (controller.signal.aborted || version !== lookupVersion) return
+    $('#description').value = text
+    $('#description').dispatchEvent(new Event('input'))
+    suggestFields(fromDescription(text),'Local text from screenshot. Unverified. Correct any errors before saving.')
+    $('#description').focus()
+  } catch {
+    if (!controller.signal.aborted && version === lookupVersion)
+      $('#notice').textContent = 'Could not read screenshot. Try a clear crop, paste text or enter manually.'
+  } finally {
+    if (recognition === controller) {
+      stopReading()
+      if (document.activeElement === document.body) screenshot.focus()
+    }
+  }
 }
