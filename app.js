@@ -1,3 +1,4 @@
+import {showPhotos,forgetPhotos} from './photos.js'
 import {demo, planFields, homeFields} from './state.js'
 import {render as draw} from './render.js'
 import {load, persist, readBackup, maxBackupBytes} from './storage.js'
@@ -12,8 +13,8 @@ function remove(index) {
   if (!confirm('Remove this listing?')) return
   const actions = () => [...document.querySelectorAll('article .actions button:first-child')]
   const position = actions().findIndex(button => Number(button.closest('article').dataset.index) === index)
-  state.homes.splice(index,1)
-  save()
+  const removed = state.homes.splice(index,1)
+  if (save()) forgetPhotos(removed)
   const remaining = actions()
   const destination = remaining[position] || remaining.at(-1) || $('#add')
   destination.focus()
@@ -21,6 +22,7 @@ function remove(index) {
 
 function edit(index) {
   const planning = index === undefined
+  showPhotos(planning ? null : state.homes[index], () => persist(state,reportStatus))
   const data = planning ? state.plan : state.homes[index] || {}
   const fields = planning ? planFields : homeFields
   $('#title').textContent = planning ? 'Internship plan' : 'Housing details'
@@ -77,6 +79,7 @@ function edit(index) {
       }
       return
     }
+    if (!planning && data.album) values.album = data.album
     if (planning) state.plan = values
     else state.homes[index] = values
     $('dialog').close()
@@ -93,8 +96,9 @@ function edit(index) {
 }
 
 function save(index) {
-  persist(state, reportStatus)
+  const saved = persist(state, reportStatus)
   render(index)
+  return saved
 }
 
 $('#configure').onclick = ()=>edit()
@@ -166,7 +170,7 @@ $('#extract').onclick=()=>{
 
 $('#exportData').onclick = () => {
   const link = document.createElement('a')
-  const backup = new Blob([JSON.stringify(state)],{type:'application/json'})
+  const backup = new Blob([JSON.stringify(state,(key,value)=>key==='album'?undefined:value)],{type:'application/json'})
   if (backup.size > maxBackupBytes) {
     alert('This export exceeds the 10 MiB restore limit. Keep the file and split the listings before restoring.')
   }
@@ -189,7 +193,8 @@ $('#backup').onchange = async event => {
       : 'Invalid or unsupported Waypoint backup. Nothing changed.')
     return
   }
-  if (!confirm('Replace this plan and shortlist with the backup?')) return
+  if (!confirm('Replace this plan and shortlist and delete their local photos?')) return
+  const previous = state.homes
   state = next
-  save()
+  if (save()) forgetPhotos(previous)
 }

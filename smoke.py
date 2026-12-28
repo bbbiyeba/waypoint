@@ -180,6 +180,40 @@ with sync_playwright() as api:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.close()
         print('Touch and focus passed', width)
+    for width,scheme in ((360,'dark'),(1280,'light')):
+        page = browser.new_page(viewport={'width':width,'height':760},color_scheme=scheme)
+        page.set_default_timeout(5000)
+        page.goto('http://127.0.0.1:8000/app.html')
+        sent = []
+        page.on('request',lambda r: sent.append(r.url) if r.url.startswith('http') else None)
+        edit = page.locator('article button').first
+        edit.press('Enter')
+        picker = page.locator('#photos input')
+        picker.set_input_files({'name':'broken.png','mimeType':'image/png','buffer':b'broken'})
+        page.wait_for_selector('#photos :text("Photo not saved")')
+        image = page.locator('#title').screenshot()
+        fixture = {'name':'sample.png','mimeType':'image/png','buffer':image}
+        picker.set_input_files(fixture)
+        page.wait_for_selector('#photos img')
+        assert page.evaluate('document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth')
+        page.get_by_text('Save changes').click()
+        assert not sent, sent
+        assert 'data:image' not in page.evaluate("localStorage.getItem('waypoint-v1')")
+        page.reload()
+        edit.click()
+        page.wait_for_function('document.querySelector("#photos img")?.naturalWidth > 0')
+        page.once('dialog',lambda d:d.accept())
+        page.locator('#photos button').press('Enter')
+        page.wait_for_selector('#photos img',state='detached')
+        page.reload()
+        edit.click()
+        page.wait_for_selector('#photos :text("0 of 4 photos")')
+        page.evaluate("Object.defineProperty(window,'indexedDB',{value:null})")
+        picker.set_input_files(fixture)
+        page.wait_for_selector('#photos :text("Photo not saved")')
+        page.keyboard.press('Escape')
+        page.close()
+        print('Local photos passed',width)
     browser.close()
 
 with sync_playwright() as api:

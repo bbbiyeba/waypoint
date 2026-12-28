@@ -13,7 +13,10 @@ export async function readBackup(file) {
 }
 
 function decode(raw) {
-  return normalize(JSON.parse(raw))
+  const data = normalize(JSON.parse(raw))
+  // A backup must never link to private images in this browser.
+  for (const home of data.homes) delete home.album
+  return data
 }
 
 function normalize(data) {
@@ -48,7 +51,9 @@ function validate(data) {
   check(data.plan, planFields, true)
   term(data.plan)
   for (const home of data.homes) {
-    check(home, homeFields, false)
+    const {album,...fields} = home
+    if (album !== undefined && (typeof album !== 'string' || !/^[a-f0-9-]{36}$/.test(album))) fail()
+    check(fields, homeFields, false)
     if (home.minutes != null && home.walk > home.minutes) fail()
   }
   return data
@@ -70,12 +75,14 @@ function load(fallback, reportStatus) {
 }
 
 function persist(data, reportStatus) {
-  if (!writable) return
+  if (!writable) return false
   try {
     localStorage.setItem(storageKey, JSON.stringify(data))
     reportStatus('Saved in this browser')
+    return true
   } catch {
     reportStatus('Changes could not be saved')
+    return false
   }
 }
 

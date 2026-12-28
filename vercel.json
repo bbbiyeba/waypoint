@@ -1,0 +1,5 @@
+{
+  "buildCommand": "sh publish.sh",
+  "outputDirectory": "public-site",
+  "installCommand": ""
+}
