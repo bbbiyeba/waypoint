@@ -36,7 +36,7 @@ Choosing Parkside over Cedar saves 32 hours over 60 round trips. The displayed e
 
 ## Run locally
 
-The live demo is public. Cloning requires access to this private GitHub repository. With Git and Python 3 installed, run these commands in a terminal with GitHub credentials configured.
+With Git and Python 3 installed, run these commands in a terminal.
 
 ```sh
 git clone https://github.com/bbbiyeba/waypoint.git
