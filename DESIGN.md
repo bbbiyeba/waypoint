@@ -26,19 +26,19 @@ The following tokens live in style.css. Color pairs are light / dark, selected b
 
 | Token | Value |
 | --- | --- |
-| --page | #fafafa / #111111 |
-| --surface | #ffffff / #1b1b1b |
-| --matte | #eeeeee / #262626 |
-| --ink | #181818 / #f7f7f7 |
-| --muted | #595959 / #bdbdbd |
-| --accent | #5936cc / #bba7ff |
-| --on-accent | #ffffff / #171717 |
-| --line | #dedede / #404040 for decorative rules |
-| --control | #858585 / #858585 for input boundaries |
+| --page | #eef1f3 / #17212a |
+| --surface | #fbfcfd / #1f2b35 |
+| --matte | #e1e7eb / #2b3944 |
+| --ink | #16212b / #eef3f6 |
+| --muted | #4a5762 / #b5c1ca |
+| --accent | #0a5a82 / #8cc8e8 |
+| --on-accent | #fbfcfd / #10202b |
+| --line | #cdd6dc / #3b4b57 for decorative rules |
+| --control | #71808c / #8496a3 for input boundaries |
 | --rule | 1px solid var(--line) |
 | --caption, --small, --body, --lead | 13, 14, 16, 18–21px |
 | --section, --display | 32–52, 48–92px |
 | --xs, --sm, --md, --lg, --xl, --space | 4, 8, 16, 24, 40, 64–120px |
-| --radius, --frame | 8, 16px |
+| --radius, --frame | 3, 4px |
 
-Use violet for actions, focus, and the numbers that drive decisions. A warning must remain recognizable in grayscale. Use 3px focus outlines with clearance. Core interactive targets have at least 40px height. Tabular figures and right alignment make differences easy to scan. On small screens bring each label back next to its amount. No animation is necessary.
+Use blue for actions, focus, and the numbers that drive decisions. A warning must remain recognizable in grayscale. Use 3px focus outlines with clearance. Core interactive targets have at least 40px height. Tabular figures and right alignment make differences easy to scan. On small screens bring each label back next to its amount. No animation is necessary.
