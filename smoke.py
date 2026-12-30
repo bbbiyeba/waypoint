@@ -196,6 +196,13 @@ with sync_playwright() as api:
         page.set_default_timeout(4000)
         page.goto('http://127.0.0.1:8000/')
         page.get_by_role('link', name='Open Waypoint').first.tap()
+        page.wait_for_selector("#tools #compare")
+        assert page.locator('#tools button').count() == 3
+        assert page.locator('.toolbar button').count() == 1
+        for section in ('backups','overview','tools','housing'):
+            page.locator('.sections a[href="#'+section+'"]').tap()
+            assert page.url.endswith('#'+section)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         edit = page.locator('article .actions button').first
         bounds = edit.bounding_box()
         assert min(bounds['width'], bounds['height']) >= 44

@@ -282,3 +282,19 @@ screenshot.onchange = async () => {
     }
   }
 }
+
+// Move existing buttons so each dialog retains its focus return target.
+for (const [id, hint] of [
+  ['matches','Rank by savings and travel time'],
+  ['compare','View up to four homes together'],
+  ['scenario','Test a budget without saving']
+]) {
+  const button = $('#'+id)
+  const description = document.createElement('span')
+  description.id = id+'-hint'
+  description.textContent = hint
+  button.setAttribute('aria-label',button.textContent)
+  button.setAttribute('aria-describedby',description.id)
+  button.append(description)
+  $('#tools').append(button)
+}

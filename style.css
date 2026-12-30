@@ -391,3 +391,21 @@ article summary,.toolbar label {min-height:44px}
 .policy h1 {font-size:var(--section)}
 .policy h2 {font-size:22px;margin-top:var(--xl)}
 .policy main p {margin-top:12px;line-height:1.6}
+
+/* Dashboard navigation and decision tools */
+.sections {display:flex;gap:clamp(10px,3vw,32px);border-bottom:var(--rule)}
+.sections a {display:flex;align-items:center;min-height:44px;color:var(--ink);font-size:var(--small);font-weight:550;text-decoration:none}
+.sections a:hover,.sections a:focus-visible {color:var(--accent);text-decoration:underline}
+#plan [tabindex="-1"] {scroll-margin-top:14px}
+#plan .overview {padding-block:clamp(20px,3vw,36px) 14px}
+#tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:clamp(28px,4vw,52px)}
+#tools button {text-align:left;padding:16px 20px;color:var(--accent);border:var(--rule);font-size:1rem}
+#tools span {display:block;margin-top:4px;font-size:var(--small);font-weight:400;color:var(--muted)}
+#backups h2 {font-size:1.25rem;color:var(--ink)}
+@media(max-width:680px) {
+  .sections {justify-content:space-between;gap:4px}
+  .sections a {font-size:.8125rem}
+  #tools {gap:6px}
+  #tools button {text-align:center;padding:8px 2px;font-size:.875rem}
+  #tools span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

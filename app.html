@@ -21,9 +21,14 @@
   </select>
 </header>
 <main id="plan">
-<section class="overview"><div class="row"><div><small>Internship plan</small><h1 id="headline"></h1></div><button id="configure">Edit plan</button></div>
+<nav class="sections" aria-label="Planner sections">
+  <a href="#overview">Overview</a><a href="#tools">Tools</a>
+  <a href="#housing">Housing</a><a href="#backups">Backup</a>
+</nav>
+<section class="overview" id="overview" tabindex="-1"><div class="row"><div><small>Internship plan</small><h1 id="headline"></h1></div><button id="configure">Edit plan</button></div>
 <div id="income"></div></section>
-<section class="shortlist">
+<section id="tools" aria-label="Planning tools" tabindex="-1"></section>
+<section class="shortlist" id="housing" tabindex="-1">
 <div class="row toolbar"><h2>Housing shortlist</h2>
 <label><input id="filter" type="checkbox"> Private bath only</label>
 <select aria-label="Sort listings" id="sort">
@@ -35,7 +40,9 @@
 <nav class="row" id="pages" aria-label="Listing pages" hidden>
 <button id="previous">Previous</button><span id="range" role="status"></span><button id="next">Next</button>
 </nav></section>
-<footer>Sample listings are fictional.  <span id="status" role="status">Saved in this browser</span>
+<footer id="backups" tabindex="-1"><h2>Plan backup</h2>
+<p>Keep a copy before switching browsers. JSON includes ratings and notes. Photos stay on this device.</p>
+Sample listings are fictional.  <span id="status" role="status">Saved in this browser</span>
 <p>Estimates use 30-day months, weekdays for pay and commuting, and the internship dates for housing. Move-in includes up to 30 days of housing, fees and deposit. End cash excludes deposit refund and any later stipend. Savings assume both arrive in full.</p><div class="actions">
 <button id="exportData">Export JSON</button><button id="importData">Import JSON</button>
 <input id="backup" type="file" accept=".json,application/json" hidden>
