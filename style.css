@@ -201,6 +201,12 @@ textarea {resize:vertical;margin-bottom:10px}
 input:user-invalid,textarea:user-invalid {outline:2px dashed var(--ink);outline-offset:2px}
 
 /* Homepage */
+#tradeoff {margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--lg);background:var(--surface);border:var(--rule);border-radius:var(--radius);padding:clamp(16px,3vw,36px)}
+#tradeoff label {display:block;font-weight:600}
+#tradeoff input {width:100%;padding:0;margin:8px 0 0;cursor:pointer}
+#tradeoff .row,#tradeoff p {font-size:var(--small)}
+#tradeoff output {display:block;color:var(--accent);font-size:clamp(20px,2vw,28px);font-weight:650;margin-top:6px}
+#tradeoff p {margin-top:6px}
 .hero {text-align:center;padding:clamp(60px,7.3vw,104px) 0 var(--space)}
 .hero h1 {font-size:var(--display);line-height:1.02;letter-spacing:-.075em;font-weight:680}
 .hero h1 span {color:var(--accent)}

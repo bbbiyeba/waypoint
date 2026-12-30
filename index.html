@@ -28,9 +28,9 @@
 </header>
 <main>
   <section id="intro" class="hero">
-    <h1>Your internship, <span>after rent.</span></h1>
-    <p>Compare housing, commute times and what you’ll save by your last day.</p>
-    <div class="links"><a class="cta" href="app.html">Open Waypoint</a><a href="#guide">See how it works</a></div>
+    <h1>Which rent <span>fits your pay?</span></h1>
+    <p>Compare internship housing by the cash you need up front, the hours you’ll spend commuting and the savings you’ll take home.</p>
+    <div class="links"><a class="cta" href="app.html">Open Waypoint</a><a href="#example">Try the example</a></div>
     <figure><picture>
     <source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="compact-dark.png" width="528" height="677">
     <source media="(max-width: 680px)" srcset="compact-light.png" width="528" height="677">
@@ -43,7 +43,7 @@
       <div>
         <span class="eyebrow">01 &nbsp; / &nbsp; Financial planner</span>
         <h2>Start with your paycheck.</h2>
-        <p>Enter your dates, hourly rate and take-home percentage. Add your stipend and choose when it arrives to see how much cash you’ll have on moving day.</p>
+        <p>Enter dates, hourly pay and your take-home percentage. Use <strong>What if?</strong> to try a shorter workweek or a later stipend without editing your plan.</p>
       </div>
       <figure><picture>
     
@@ -55,7 +55,7 @@
       <div>
         <span class="eyebrow">02 &nbsp; / &nbsp; Housing shortlist</span>
         <h2>Price the whole stay.</h2>
-        <p>Compare rent, utilities, fees and travel for the same internship dates. Filter for a private bath or sort by cost, commute or cash left at move-in.</p>
+        <p>Rate each home and save notes after a tour. Choose <strong>Compare</strong> to see rent, fees, travel and savings for two to four homes side by side.</p>
       </div>
       <figure><picture>
     
@@ -67,7 +67,7 @@
       <div>
         <span class="eyebrow">03 &nbsp; / &nbsp; Listing importer</span>
         <h2>Bring your own listings.</h2>
-        <p>Paste a link or a listing description and review the suggested details. Save what you know now and fill in missing costs before comparing savings.</p>
+        <p>Start with a link, a pasted description or a screenshot. Check suggested details before saving and attach your own photos on this device.</p>
       </div>
       <figure><picture>
     
@@ -79,7 +79,7 @@
       <div>
         <span class="eyebrow">04 &nbsp; / &nbsp; Commute</span>
         <h2>Count the walk, too.</h2>
-        <p>Enter a typical one-way trip including the walk, then add time for delays. Waypoint shows the range alongside transfers and includes round-trip fares in your costs.</p>
+        <p>Include walking in your one-way estimate. <strong>Find my fit</strong> ranks homes by savings after accounting for the value you give each hour of travel.</p>
       </div>
       <figure><picture>
     
@@ -91,7 +91,7 @@
       <div>
         <span class="eyebrow">05 &nbsp; / &nbsp; Move-in cash vs. total savings</span>
         <h2>Check the first month.</h2>
-        <p>A place can fit your summer budget and still leave you short on day one. See what’s left after the deposit and first rent payment, then compare it with your projected savings.</p>
+        <p>Open <strong>Cash flow</strong> to see when the balance first dips below zero. Replace estimated payment dates with your actual rent installments, deposit and paydays.</p>
       </div>
       <figure><picture>
     
@@ -112,13 +112,41 @@
         <tr><th scope="row">Juniper Lofts</th><td data-label="One way">13–17 min</td><td data-label="Total expenses">$6,250</td><td data-label="Move-in cash left">-$330</td><td data-label="Savings">$4,910</td></tr>
       </tbody>
     </table>
-    <p>Parkside saves 16 minutes each way on a typical trip compared with Cedar House. Over the summer that costs an extra $432.</p>
+    <p>Parkside costs about $432 more than Cedar and saves 32 hours of travel over the summer. Would you pay the difference?</p>
+    <div id="tradeoff" hidden>
+      <div>
+        <label for="hourValue">What is one hour of travel worth to you?</label>
+        <input type="range" id="hourValue" min="0" max="30" step="1" value="10">
+        <div class="row"><span>$0</span><strong id="price"></strong><span>$30</span></div>
+      </div>
+      <div>
+        <small>Best fit with no move-in shortfall</small>
+        <output for="hourValue" id="winner"></output>
+        <p>Savings minus the value of commute time. Your actual savings stay the same.</p>
+      </div>
+    </div>
+    <script type="module">
+      import {rank} from './matches.js'
+      import {demo} from './state.js'
+      const slider = document.querySelector('#hourValue')
+      function previewFit() {
+        const {ranked} = rank(demo.plan,demo.homes,{value:slider.value,move:'0'})
+        const price = '$'+slider.value+' per hour'
+        slider.setAttribute('aria-valuetext',price)
+        document.querySelector('#price').textContent = price
+        document.querySelector('#winner').textContent = ranked[0].name+' · $'+
+          Math.round(ranked[0].score).toLocaleString('en-US')+' adjusted'
+      }
+      slider.oninput = previewFit
+      previewFit()
+      document.querySelector('#tradeoff').hidden = false
+    </script>
   </section>
   <div class="reading">
     <section id="privacy">
       <span class="eyebrow">Privacy</span>
       <h2>Stored in your browser.</h2>
-      <p>Waypoint needs no account. Your plan and shortlist stay in this browser profile. Clearing site data removes them.</p>
+      <p>Waypoint needs no account. Your plan and shortlist stay in this browser profile. Export a JSON backup before clearing site data. Photos stay on this device and are excluded from backups.</p>
       <p>Only a supported NYC Housing Connect link triggers an external lookup. It sends the lottery ID to NYC Open Data. Pasted descriptions are processed locally.</p>
     </section>
     <section id="faq">
