@@ -6,7 +6,7 @@ const duration = new Intl.NumberFormat('en-US', {maximumFractionDigits:2})
 const pageSize = 25
 let page = 0
 let lastView
-const money = amount => amount == null ? '—' : currency.format(amount)
+const money = amount => amount == null ? 'Unknown' : currency.format(amount)
 // Form saves replace the edited object. Other listings keep their identity.
 let lastPlan
 const projections = new WeakMap()
@@ -144,7 +144,7 @@ function buildCard(h, totals, plan, edit, remove) {
     route.append(estimate)
   }
   if (!h.complete) {
-    card.querySelectorAll('.value').forEach(el=>el.replaceChildren(el.querySelector('span'),'—'))
+    card.querySelectorAll('.value').forEach(el=>el.replaceChildren(el.querySelector('span'),'Unknown'))
     card.querySelector('details').replaceWith(Object.assign(document.createElement('small'),{textContent:'Add missing costs to compare'}))
   }
   const link = card.querySelector('a')

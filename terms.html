@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waypoint · Terms of use</title>
+  <meta name="description" content="The basics of using Waypoint.">
+  <script>
+  // Apply the saved choice before the first paint.
+  try {
+    const saved = localStorage.getItem('waypoint-theme')
+    if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved
+  } catch { /* System colors remain available without storage. */ }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="policy">
+<a class="skip" href="#policy">Skip to content</a>
+<header>
+  <a class="brand" href="index.html"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 8 9 25 16 8 23 25 30 8" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><circle cx="16" cy="25" r="2.6" fill="currentColor"/></svg>Waypoint</a>
+  <a href="app.html">Open planner</a>
+  <select id="theme" aria-label="Theme" title="Theme">
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</header>
+<main id="policy">
+<h1>Terms of use</h1>
+<p>Last updated December 30, 2026.</p>
+<h2>Estimates only</h2>
+<p>Waypoint calculates estimates from the numbers you enter. It is not financial, tax or legal advice. Check your offer letter, lease and route before you commit.</p>
+<h2>Listings</h2>
+<p>Waypoint does not verify, recommend or offer housing. Sample listings are fictional. Check every imported detail against the original listing.</p>
+<h2>Your data</h2>
+<p>Your plan lives in your browser. Export a backup if you want to keep it, because clearing site data deletes it. See the <a href="privacy.html">privacy policy</a>.</p>
+<h2>No warranty</h2>
+<p>Waypoint is free and provided as is, without warranty. The code is available under the <a href="LICENSE">MIT License</a>, which sets out the limits on liability.</p>
+<h2>Changes</h2>
+<p>These terms may change as Waypoint does. The history is public on <a href="https://github.com/bbbiyeba/waypoint">GitHub</a>.</p>
+</main>
+<footer class="bottom"><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a></footer>
+<script>
+  const theme = document.querySelector('#theme')
+  const root = document.documentElement
+  function applyTheme(choice) {
+    theme.value = choice
+    if (choice === 'system') delete root.dataset.theme
+    else root.dataset.theme = choice
+    for (const source of document.querySelectorAll('picture source[srcset$="-dark.png"]')) {
+      const compact = source.srcset.startsWith('compact-')
+      const width = compact ? '(max-width: 680px)' : 'all'
+      if (choice === 'system') source.media = width + ' and (prefers-color-scheme: dark)'
+      else source.media = choice === 'dark' ? width : 'not all'
+    }
+  }
+  function syncTheme() {
+    try {
+      const saved = localStorage.getItem('waypoint-theme')
+      applyTheme(saved === 'light' || saved === 'dark' ? saved : 'system')
+    } catch { applyTheme(root.dataset.theme || 'system') }
+  }
+  theme.addEventListener('change', () => {
+    applyTheme(theme.value)
+    try {
+      if (theme.value === 'system') localStorage.removeItem('waypoint-theme')
+      else localStorage.setItem('waypoint-theme',theme.value)
+    } catch { /* Keep the selection for this page. */ }
+  })
+  window.addEventListener('pageshow', syncTheme)
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === 'waypoint-theme') syncTheme()
+  })
+  applyTheme(root.dataset.theme || 'system')
+</script>
+
+</body>
+</html>

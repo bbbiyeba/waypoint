@@ -397,7 +397,7 @@ with sync_playwright() as api:
             listing=page.locator('article').last
             assert 'Edited Birch' in listing.inner_text()
             assert 'Dishwasher' in listing.inner_text()
-            assert '—' in listing.inner_text() and 'NaN' not in listing.inner_text()
+            assert 'Unknown' in listing.inner_text() and 'NaN' not in listing.inner_text()
             assert not external
             page.click('#add')
             page.route('https://data.cityofnewyork.us/**',lambda route:route.abort())
@@ -444,7 +444,7 @@ with sync_playwright() as api:
 
         def check_theme(choice, expected):
             assert theme.input_value() == choice
-            color = 'rgb(17, 17, 17)' if expected == 'dark' else 'rgb(250, 250, 250)'
+            color = 'rgb(23, 33, 42)' if expected == 'dark' else 'rgb(238, 241, 243)'
             page.wait_for_function('c => getComputedStyle(document.body).backgroundColor === c', arg=color)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             if page.locator('picture').count():
