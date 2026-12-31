@@ -30,7 +30,13 @@ function validate(data) {
   const fail = () => { throw Error('Invalid Waypoint data') }
   const object = value => value && typeof value === 'object' && !Array.isArray(value)
   if (!object(data) || !object(data.plan) || !Array.isArray(data.homes)) fail()
-  if (Object.keys(data).some(k => !['version','plan','homes'].includes(k))) fail()
+  if (Object.keys(data).some(k => !['version','plan','homes','profile'].includes(k))) fail()
+  if ('profile' in data) {
+    const profile = data.profile
+    if (!object(profile) || Object.keys(profile).length!==2 ||
+        typeof profile.city!=='string' || profile.city.length>80 ||
+        !['cost','minutes','move'].includes(profile.priority)) fail()
+  }
   const check = (row, fields, required) => {
     if (!object(row) || Object.keys(row).some(k => !Object.hasOwn(fields,k))) fail()
     for (const [key,[,type='number',max=9999999]] of Object.entries(fields)) {

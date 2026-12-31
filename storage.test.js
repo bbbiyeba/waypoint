@@ -77,3 +77,12 @@ test('restoring a plan cannot attach an existing local album', () => {
   copy.homes[0].album = {}
   assert.throws(()=>decode(JSON.stringify(copy)))
 })
+
+test('setup profile round trips and rejects invalid priorities', async () => {
+  const {demo} = await import('./state.js')
+  const {decode} = await import('./storage.js')
+  const data = {...demo, profile:{city:'Portland',priority:'minutes'}}
+  assert.deepEqual(decode(JSON.stringify(data)),data)
+  data.profile.priority = 'invalid'
+  assert.throws(()=>decode(JSON.stringify(data)))
+})

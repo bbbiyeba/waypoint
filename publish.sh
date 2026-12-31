@@ -9,3 +9,4 @@ cp index.html app.html privacy.html terms.html style.css LICENSE app.js model.js
 cp scenario.js public-site/
 cp ocr.js worker.min.js tesseract-core-lstm.wasm.js eng.traineddata OCR-NOTICES.txt public-site/
 cp compare.js public-site/
+cp setup.js public-site/

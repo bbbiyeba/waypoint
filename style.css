@@ -108,6 +108,14 @@ input,select,textarea {scroll-margin-block:16px}
 summary:hover,.actions button:hover {color:var(--accent);text-decoration:underline}
 [hidden] {display:none!important}
 
+/* First visit */
+.welcome {margin-top:18px;padding:16px;border:var(--rule);border-radius:var(--radius);background:var(--surface)}
+.welcome p {font-size:var(--small)}
+.welcome #startPlan,.setup form button:last-child {background:var(--accent);color:var(--on-accent)}
+.setup label {display:block;margin:14px 0}
+.setup label input,.setup label select {display:block;margin-top:5px}
+.setup h2 {margin-top:12px}
+
 /* Planner */
 .dashboard {width:min(calc(100% - 2 * var(--gutter)),1200px)}
 .overview {padding:48px 0}

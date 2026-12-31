@@ -8,7 +8,24 @@ import {listingURL, fromLink, fromDescription} from './import.js'
 const $ = selector => document.querySelector(selector)
 const reportStatus = message => { $('#status').textContent = message }
 let state = load(demo, reportStatus)
-const render = index => draw(state, edit, remove, index)
+import {setup} from './setup.js'
+const refreshSetup = setup(() => state, (plan,profile,fresh) => {
+  const next = {...state,plan,profile,homes:fresh ? [] : state.homes}
+  if (!persist(next,reportStatus)) return false
+  state = next
+  applyPriority()
+  render()
+  return true
+})
+function applyPriority() {
+  $('#sort').value = state.profile?.priority || 'cost'
+  $('#filter').checked = false
+}
+applyPriority()
+const render = index => {
+  refreshSetup()
+  draw(state, edit, remove, index)
+}
 
 $('#cards').addEventListener('click', event=>{
   const button=event.target.closest('.timeline')
@@ -226,6 +243,7 @@ $('#backup').onchange = async event => {
   if (!confirm('Replace this plan and shortlist and delete their local photos?')) return
   const previous = state.homes
   state = next
+  applyPriority()
   if (save()) forgetPhotos(previous)
 }
 
