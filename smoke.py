@@ -459,6 +459,11 @@ with sync_playwright() as api:
                                        arg='-' + expected + '.png')
 
         check_theme('system', 'dark')
+        page.wait_for_selector('#tradeoff')
+        assert 'Cedar House' in page.inner_text('#winner')
+        page.press('#hourValue','End')
+        assert 'Parkside Flats' in page.inner_text('#winner')
+        assert page.evaluate("localStorage.getItem('waypoint-v1')") is None
         theme.focus()
         theme.press('ArrowDown')
         assert theme.evaluate('el => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"')
