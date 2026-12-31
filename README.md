@@ -11,12 +11,18 @@
 
 Monthly rent tells you little about what’s left after taxes, fees and travel. A stipend can cover a deposit only if it arrives in time. And the cheapest room might cost you an extra half hour on the bus each day.
 
-## What you can do
+## Try it in a minute
 
-- Set internship dates, hourly pay, weekly hours, take-home percentage, starting cash, living costs and stipend timing.
-- Add a listing manually or review suggestions from a link or pasted description.
-- Filter for a private bath, sort by cost, commute or move-in balance, and expand a listing’s cost breakdown.
-- Compare estimated travel hours and savings. Export or restore the plan and shortlist as JSON. Restore accepts files up to 10 MiB.
+[Open the planner](https://waypoint-bryce.vercel.app/app.html). A new browser shows three fictional homes. Returning visitors see their saved plan.
+
+1. **Compare** two to four homes. Look at cash left on moving day alongside total expenses, savings and travel time. Missing costs stay unknown.
+2. **Find my fit** ranks up to ten results from the full shortlist. Keep the minimum move-in balance at $0. Change the value of an hour of travel from $10 to $20 to see the demo winner change.
+3. **What if?** lets you change pay, rent, hours, living expenses or stipend timing without saving. Try cutting Cedar’s rent from $950 to $800. Projected savings rise by $410 over 82 days.
+4. **Cash flow** shows when bills and paychecks clear. Use it to spot a shortfall between paydays.
+
+Use **Set up my plan** when available to enter dates, pay, living costs, stipend and a preferred sort order. Creating a plan from the untouched demo starts an empty shortlist. **Edit plan** changes your budget while keeping saved listings. Choose **Add listing** to enter details manually or review suggestions from a link, description or screenshot. Under **Edit**, add photos, personal notes and a 1–5 rating. Ratings do not affect the ranking.
+
+Export the plan and shortlist as JSON before switching devices. Restore accepts files up to 10 MiB. Photos are excluded. See the [privacy policy](privacy.html) and [terms](terms.html).
 
 ## One internship, three rentals
 
@@ -33,6 +39,17 @@ You start with $2,400 and spend $24 per calendar day outside housing and commuti
 Choosing Parkside over Cedar saves 32 hours over 60 round trips. The displayed expenses differ by $432 because Waypoint rounds each total separately. Juniper is a 13-minute walk, yet its deposit, fees and first 30 days of housing total $2,730. You need another $330 before payday.
 
 [Try the planner](https://waypoint-bryce.vercel.app/app.html). Under **Edit plan**, change **Stipend arrival** to **Before move-in** and select **Save changes**. Juniper’s move-in balance rises to $1,470 while projected savings stay at $4,910. The [golden test](golden.test.js) checks the original figures.
+
+### Why the recommendation changes
+
+Waypoint first applies your limits on rent, one-way travel, savings, move-in cash and bathroom type. A listing needs known costs and commute time to qualify. It then subtracts the value of round-trip travel time from projected savings to rank the remaining homes. This score never changes the budget.
+
+| Value per travel hour | Cedar (84 h) | Parkside (52 h) | Best fit |
+| --- | ---: | ---: | --- |
+| $10 | $5,111 | $4,999 | Cedar |
+| $20 | $4,271 | $4,479 | Parkside |
+
+Juniper misses the $0 move-in minimum. Compare, Find my fit and What if? use standard projections. Open Cash flow to check custom payment dates.
 
 ## Run locally
 
@@ -68,7 +85,7 @@ python smoke.py
 
 On Linux, use `python -m playwright install --with-deps chromium` if system libraries are missing. To use an existing compatible Chromium instead of downloading one, skip the browser install and run `CHROMIUM_PATH=/path/to/chromium python smoke.py`.
 
-The suite checks edits, validation, persistence, filtering and sorting at 390 and 1280 pixels, then exercises listing imports in both color schemes. [GitHub Actions](.github/workflows/checks.yml) runs the unit and smoke suites on pushes and pull requests.
+The browser suite covers mobile and desktop layouts, both themes, a 501-listing shortlist, backup recovery, screenshot recognition, ratings, ranking, comparison and simulations. [GitHub Actions](.github/workflows/checks.yml) runs the unit and smoke suites on pushes and pull requests.
 
 ## How it works
 
@@ -83,6 +100,10 @@ Save → app.js → storage.js → localStorage
 - `state.js` provides the demo listings and form field definitions. `app.js` handles edits and events.
 - `import.js` suggests fields. `storage.js` validates backups and migrates older records.
 - `render.js` displays the shortlist using the date, income, cost and commute functions in `model.js`.
+- `matches.js` ranks eligible homes. `scenario.js` calculates temporary forecasts. `compare.js` builds the comparison table.
+- `timeline.js` computes balances in cents. `cash-view.js` handles payment edits.
+- `photos.js` manages IndexedDB images. `ocr.js` runs local recognition.
+- `sh publish.sh` copies only the files the site needs into `public-site/`. Run it from the repository root.
 
 See [DESIGN.md](DESIGN.md) for the visual system and [AUDIT.md](AUDIT.md) for measurements and tradeoffs.
 
